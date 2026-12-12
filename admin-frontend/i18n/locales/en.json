@@ -207,7 +207,69 @@
   },
   "orders": {
     "timeline": "Order status timeline",
-    "number": "Order no."
+    "number": "Order no.",
+    "title": "Orders",
+    "description": "Review incoming orders, payments, and fulfillment progress.",
+    "statusFilters": "Filter orders by status",
+    "statusTabs": {
+      "all": "All ({count})",
+      "pending": "Pending ({count})",
+      "paid": "Paid ({count})",
+      "packed": "Packed ({count})",
+      "shipped": "Shipped ({count})",
+      "delivered": "Delivered ({count})",
+      "cancelled": "Cancelled ({count})",
+      "refunded": "Refunded ({count})"
+    },
+    "allPayments": "All payment methods",
+    "emptyTitle": "No orders match these filters",
+    "emptyDescription": "Adjust the filters to see matching orders.",
+    "dashboardLink": "View dashboard",
+    "orderDetails": "Order details",
+    "detailDescription": "Review order status, items, payment, and customer information.",
+    "notFound": "Order not found",
+    "notFoundDescription": "This order may have been removed from the demo data.",
+    "backToOrders": "Back to orders",
+    "paymentStatus": "Payment status",
+    "orderItems": "Order items",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "lineTotal": "Line total",
+    "subtotal": "Subtotal",
+    "shipping": "Shipping",
+    "discount": "Discount",
+    "internalNotes": "Internal notes",
+    "notePlaceholder": "Add a note for the store team",
+    "saveNote": "Save note",
+    "noteSaved": "Internal note saved.",
+    "history": "Order history",
+    "changedBy": "Updated by {name}",
+    "customerInfo": "Customer",
+    "shippingAddress": "Shipping address",
+    "billingAddress": "Billing address",
+    "paymentInfo": "Payment information",
+    "advanceAction": "Advance order status",
+    "actions": {
+      "advance": "Mark as {status}"
+    },
+    "cancelOrder": "Cancel order",
+    "refundOrder": "Refund order",
+    "terminalStatus": "This order is {status}.",
+    "statusUpdated": "Order status updated to {status}.",
+    "removedBook": "Removed catalog book",
+    "printInvoice": "Print invoice",
+    "printPackingSlip": "Print packing slip",
+    "printDocument": "Order print document",
+    "confirm": {
+      "cancelled": {
+        "title": "Cancel this order?",
+        "message": "Cancel {number}? This action cannot be undone."
+      },
+      "refunded": {
+        "title": "Refund this order?",
+        "message": "Mark payment for {number} as refunded? This action cannot be undone."
+      }
+    }
   },
   "payments": {
     "methods": {

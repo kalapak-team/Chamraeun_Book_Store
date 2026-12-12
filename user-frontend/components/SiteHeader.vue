@@ -3,6 +3,14 @@ import { mockBooks } from '~/lib/mock/books'
 import UiDrawer from '~/components/ui/UiDrawer.vue'
 
 const { locale, setLocale, t } = useI18n()
+const localePreference = useCookie<'en' | 'km'>('chamraeun-locale', {
+  default: () => 'en',
+  sameSite: 'lax',
+})
+const i18nRedirected = useCookie<'en' | 'km'>('i18n_redirected', {
+  default: () => 'en',
+  sameSite: 'lax',
+})
 const cart = useCartStore()
 const wishlist = useWishlistStore()
 const ui = useUiStore()
@@ -42,7 +50,12 @@ const toggleDark = () => {
   localStorage.setItem('chamraeun-theme', dark.value ? 'dark' : 'light')
 }
 
-const toggleLanguage = () => setLocale(locale.value === 'en' ? 'km' : 'en')
+const toggleLanguage = () => {
+  const nextLocale = locale.value === 'en' ? 'km' : 'en'
+  localePreference.value = nextLocale
+  i18nRedirected.value = nextLocale
+  setLocale(nextLocale)
+}
 const toggleCurrency = () => ui.setCurrency(ui.currency === 'USD' ? 'KHR' : 'USD')
 
 const submitSearch = () => {
@@ -50,7 +63,19 @@ const submitSearch = () => {
   if (search) router.push({ path: '/search', query: { q: search } })
 }
 
+useHead(() => ({
+  htmlAttrs: { lang: locale.value },
+}))
+
+watch(locale, (value) => {
+  if (import.meta.client) document.documentElement.setAttribute('lang', value)
+}, { immediate: true })
+
 onMounted(() => {
+  if (localePreference.value && localePreference.value !== locale.value) {
+    i18nRedirected.value = localePreference.value
+    setLocale(localePreference.value)
+  }
   dark.value = localStorage.getItem('chamraeun-theme') === 'dark'
   document.documentElement.classList.toggle('dark', dark.value)
   const onScroll = () => { scrolled.value = window.scrollY > 48 }
@@ -133,11 +158,11 @@ onMounted(() => {
         </form>
 
         <div class="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
-          <button type="button" class="hidden h-10 items-center rounded-full px-2 text-xs font-bold sm:flex"
+          <button type="button" class="flex h-10 items-center rounded-full px-2 text-xs font-bold"
             :aria-label="t('language.switchTo')" @click="toggleLanguage">
             {{ locale === 'en' ? 'EN | KM' : 'ខ្មែរ | EN' }}
           </button>
-          <button type="button" class="hidden h-10 items-center rounded-full px-2 text-xs font-bold sm:flex"
+          <button type="button" class="flex h-10 items-center rounded-full px-2 text-xs font-bold"
             :aria-label="t('currency.switchTo')" @click="toggleCurrency">
             {{ ui.currency }}
           </button>
@@ -221,7 +246,7 @@ onMounted(() => {
           <span class="text-sm">{{ t('cart.subtotal') }}</span>
           <div class="text-right">
             <strong class="block">{{ money.format(cart.subtotalUsd) }}</strong>
-            <span class="text-xs text-[var(--text-muted)]">{{ money.currency === 'USD' ? money.khr(cart.subtotalUsd) : money.usd(cart.subtotalUsd) }}</span>
+            <span class="text-xs text-[var(--text-muted)]">{{ money.currency.value === 'USD' ? money.khr(cart.subtotalUsd) : money.usd(cart.subtotalUsd) }}</span>
           </div>
         </div>
         <NuxtLink to="/cart" class="flex h-11 items-center justify-center rounded-full border border-[var(--primary)] text-sm font-bold"

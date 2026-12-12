@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { mockBooks } from '~/lib/mock/books'
-const { t, locale } = useI18n()
+import BookCard from '~/components/books/BookCard.vue'
+const { t } = useI18n()
 const route = useRoute()
 const category = computed(() => typeof route.query.category === 'string' ? route.query.category : '')
 const sort = computed(() => typeof route.query.sort === 'string' ? route.query.sort : 'featured')

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { mockBooks } from '~/lib/mock/books'
+import BookCard from '~/components/books/BookCard.vue'
 const { t } = useI18n()
 const wishlist = useWishlistStore()
 const books = computed(() => mockBooks.filter((book) => wishlist.ids.includes(book.id)))

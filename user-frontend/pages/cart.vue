@@ -64,7 +64,7 @@ useHead({ title: `${t('cart.title')} | ${t('app.name')}` })
           <div class="text-right">
             <strong class="block text-lg">{{ money.format(cart.subtotalUsd) }}</strong>
             <span class="text-xs text-[var(--text-muted)]">
-              {{ money.currency === 'USD' ? money.khr(cart.subtotalUsd) : money.usd(cart.subtotalUsd) }}
+              {{ money.currency.value === 'USD' ? money.khr(cart.subtotalUsd) : money.usd(cart.subtotalUsd) }}
             </span>
           </div>
         </div>

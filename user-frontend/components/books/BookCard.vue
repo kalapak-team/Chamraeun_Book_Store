@@ -91,6 +91,7 @@ const coverVisible = computed(() => Boolean(props.book.coverUrl) && !coverFailed
         <BookPrice :price="book.price_usd" :compare-at="book.compare_at_price_usd" />
         <button
           type="button"
+          data-testid="add-to-cart"
           class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[var(--primary)] text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2"
           :aria-label="`Add ${book.title_en} to cart`"
           @click="emit('add', book)"

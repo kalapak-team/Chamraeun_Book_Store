@@ -12,7 +12,7 @@ const money = useMoney()
       }}</span>
     </div>
     <p class="mt-0.5 text-xs text-[var(--text-muted)]">
-      {{ money.currency === 'USD' ? money.khr(price) : money.usd(price) }}
+      {{ money.currency.value === 'USD' ? money.khr(price) : money.usd(price) }}
     </p>
   </div>
 </template>

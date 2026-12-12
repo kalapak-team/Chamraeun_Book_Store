@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { mockBooks } from '~/lib/mock/books'
+import BookCard from '~/components/books/BookCard.vue'
 const { t } = useI18n()
 const deals = computed(() => mockBooks.filter((book) => book.badge === 'Sale' || book.compare_at_price_usd))
 </script>

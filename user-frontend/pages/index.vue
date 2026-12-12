@@ -4,7 +4,6 @@ import AppButton from '~/components/ui/AppButton.vue'
 import BookCard from '~/components/books/BookCard.vue'
 import RatingStars from '~/components/ui/RatingStars.vue'
 import SectionHeader from '~/components/ui/SectionHeader.vue'
-import BookPrice from '~/components/ui/BookPrice.vue'
 import QuickViewModal from '~/components/books/QuickViewModal.vue'
 
 const { t } = useI18n()

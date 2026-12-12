@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { mockBooks } from '~/lib/mock/books'
+import BookCard from '~/components/books/BookCard.vue'
 const route = useRoute()
 const { t, locale } = useI18n()
 const cart = useCartStore()

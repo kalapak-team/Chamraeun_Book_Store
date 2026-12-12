@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { mockBooks } from '~/lib/mock/books'
+import BookCard from '~/components/books/BookCard.vue'
 const route = useRoute()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const query = computed(() => typeof route.query.q === 'string' ? route.query.q : '')
 const results = computed(() => {
   const normalized = query.value.trim().toLowerCase()

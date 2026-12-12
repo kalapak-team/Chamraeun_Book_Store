@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 test('public routes return successfully', async ({ page, request }) => {
   const routes = [

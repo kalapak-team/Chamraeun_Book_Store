@@ -1,8 +1,16 @@
 import tailwindcss from '@tailwindcss/vite'
 
+declare const process: { env: { NODE_ENV?: string } }
+
+// Nitro creates the development manifest after Vite starts resolving imports.
+const appManifestEnabled = process.env.NODE_ENV === 'production'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  experimental: {
+    appManifest: appManifestEnabled,
+  },
   app: {
     head: {
       link: [

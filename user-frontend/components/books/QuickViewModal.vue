@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Book } from '~/lib/mock/types'
+import BookPrice from '~/components/ui/BookPrice.vue'
 
 const props = defineProps<{ book: Book | null }>()
 const emit = defineEmits<{ close: []; add: [book: Book, quantity: number]; wishlist: [book: Book] }>()

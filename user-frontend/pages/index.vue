@@ -5,6 +5,9 @@ import BookCard from '~/components/books/BookCard.vue'
 import RatingStars from '~/components/ui/RatingStars.vue'
 import SectionHeader from '~/components/ui/SectionHeader.vue'
 import QuickViewModal from '~/components/books/QuickViewModal.vue'
+import CategoryCard from '~/components/books/CategoryCard.vue'
+import ScrollCarousel from '~/components/ui/ScrollCarousel.vue'
+import { mockCategories } from '~/lib/mock/categories'
 
 const { t } = useI18n()
 useHead({
@@ -33,45 +36,14 @@ const locale = useLocale()
 const toast = ref('')
 const quickBook = ref<(typeof mockBooks)[number] | null>(null)
 const showBackToTop = ref(false)
+const categorySectionInView = ref(false)
 const newsletterEmail = ref('')
 const newsletterSuccess = ref(false)
 const countdown = ref({ days: 4, hours: 18, minutes: 32 })
 const promoVisible = ref(true)
 
-const categories = [
-  {
-    slug: 'khmer-literature',
-    name_en: 'Khmer Literature',
-    name_km: 'អក្សរសាស្ត្រខ្មែរ',
-    icon: 'heroicons:book-open',
-    count: 42,
-  },
-  { slug: 'fiction', name_en: 'Fiction', name_km: 'ប្រលោមលោក', icon: 'heroicons:swatch', count: 86 },
-  { slug: 'children', name_en: 'Children', name_km: 'កុមារ', icon: 'heroicons:face-smile', count: 38 },
-  {
-    slug: 'education',
-    name_en: 'Education & Textbooks',
-    name_km: 'ការអប់រំ',
-    icon: 'heroicons:academic-cap',
-    count: 64,
-  },
-  { slug: 'self-help', name_en: 'Self-help', name_km: 'អភិវឌ្ឍខ្លួន', icon: 'heroicons:sparkles', count: 51 },
-  { slug: 'business', name_en: 'Business', name_km: 'ពាណិជ្ជកម្ម', icon: 'heroicons:briefcase', count: 29 },
-  {
-    slug: 'history',
-    name_en: 'History',
-    name_km: 'ប្រវត្តិសាស្ត្រ',
-    icon: 'heroicons:building-library',
-    count: 34,
-  },
-  {
-    slug: 'comics',
-    name_en: 'Comics',
-    name_km: 'ប្រលោមកំប្លែង',
-    icon: 'heroicons:chat-bubble-bottom-center-text',
-    count: 25,
-  },
-]
+const categories = [...mockCategories].sort((first, second) => first.sort_order - second.sort_order)
+const categoriesLoading = ref(false)
 
 const reviews = [
   {
@@ -132,11 +104,23 @@ const subscribe = () => {
 const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' })
 
 onMounted(() => {
+  let categorySectionObserver: IntersectionObserver | undefined
   const onScroll = () => {
-    showBackToTop.value = window.scrollY > 600
+    showBackToTop.value = window.scrollY > 400
   }
   window.addEventListener('scroll', onScroll, { passive: true })
-  onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+  onScroll()
+  const categorySection = document.getElementById('home-categories')
+  if (categorySection && 'IntersectionObserver' in window) {
+    categorySectionObserver = new IntersectionObserver(([entry]) => {
+      categorySectionInView.value = entry?.isIntersecting ?? false
+    })
+    categorySectionObserver.observe(categorySection)
+  }
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onScroll)
+    categorySectionObserver?.disconnect()
+  })
   const config = useRuntimeConfig()
   const promoEnd = new Date(String(config.public.promoEndDate))
   if (!Number.isNaN(promoEnd.getTime()) && promoEnd.getTime() <= Date.now()) {
@@ -187,56 +171,58 @@ onMounted(() => {
             <span>{{ t('home.statsDelivery') }}</span>
           </div>
         </div>
-        <div class="relative mx-auto h-[350px] w-full max-w-[500px] sm:h-[380px]">
-          <div
-            class="absolute left-[8%] top-[12%] h-[330px] w-[245px] rotate-[-8deg] rounded-lg bg-[#40584a] shadow-2xl"
-          >
-            <div
-              class="m-5 flex h-[290px] flex-col items-center justify-between border border-[#eadca8]/60 py-8 text-center text-white"
-            >
-              <span class="text-[10px] uppercase tracking-[0.25em]">Mara Sok</span>
-              <span class="font-serif text-3xl">A Garden at Dawn</span>
-              <span class="h-1 w-12 bg-[#eadca8]" />
-            </div>
-          </div>
-          <div
-            class="absolute bottom-[2%] right-[4%] h-[350px] w-[260px] rotate-[6deg] rounded-lg bg-[#6a4935] shadow-2xl"
-          >
-            <div
-              class="m-5 flex h-[310px] flex-col items-center justify-between border border-[#d8b66b]/60 py-8 text-center text-white"
-            >
-              <span class="text-[10px] uppercase tracking-[0.25em]">Sophea Vann</span>
-              <span class="font-serif text-3xl">The River of Stories</span>
-              <span class="h-1 w-12 bg-[#d8b66b]" />
-            </div>
-          </div>
-          <div
-            class="absolute bottom-1 right-[18%] min-h-12 whitespace-nowrap rounded-full border-8 border-[var(--page-bg)] bg-[var(--gold)] px-4 py-2 text-xs font-bold text-[#1c1a17]"
-          >
-            {{ t('home.featured') }}
+        <div class="mx-auto w-full max-w-[600px]">
+          <div class="h-[330px] w-full md:h-[300px] xl:h-[500px]">
+            <img
+              src="/images/banner.png"
+              :alt="t('home.heroImageAlt')"
+              width="1344"
+              height="756"
+              fetchpriority="high"
+              class="h-full w-full object-cover object-[20%_center]"
+            />
           </div>
         </div>
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
-      <SectionHeader :title="t('home.categoriesTitle')" :eyebrow="t('home.categoriesText')" />
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <NuxtLink
-          v-for="category in categories"
-          :key="category.name_en"
-          :to="`/categories/${category.slug}`"
-          class="group rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition hover:-translate-y-1 hover:border-[var(--gold)] hover:shadow-lg sm:p-6"
-        >
-          <span class="grid h-11 w-11 place-items-center rounded-full bg-[var(--cream)] text-[var(--primary)]"
-            ><Icon :name="category.icon" class="h-5 w-5"
-          /></span>
-          <h3 class="mt-5 font-serif text-base sm:text-lg">
-            {{ locale === 'km' ? category.name_km : category.name_en }}
-          </h3>
-          <p class="mt-1 text-xs text-[var(--text-muted)]">{{ category.count }} {{ t('home.books') }}</p>
-        </NuxtLink>
-      </div>
+    <section id="home-categories" class="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
+      <SectionHeader
+        :title="t('home.categoriesTitle')"
+        :eyebrow="t('home.categoriesText')"
+        :eyebrow-normal="locale === 'km'"
+        :view-all-label="t('categoriesPage.viewAllCategories')"
+        view-all-to="/categories"
+      />
+      <ScrollCarousel
+        v-if="categoriesLoading || categories.length"
+        :label="t('categoriesPage.carouselLabel')"
+        :previous-label="t('categoriesPage.carouselPrevious')"
+        :next-label="t('categoriesPage.carouselNext')"
+        :progress-label="t('categoriesPage.carouselProgress')"
+      >
+        <template v-if="categoriesLoading">
+          <div
+            v-for="index in 6"
+            :key="`category-skeleton-${index}`"
+            class="scroll-carousel__slide h-[204px] animate-pulse rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5"
+            role="status"
+            :aria-label="t('categoriesPage.loading')"
+          >
+            <span class="block h-14 w-14 rounded-full bg-[var(--cream)]" aria-hidden="true" />
+            <span class="mt-7 block h-4 w-3/4 rounded bg-[var(--cream)]" aria-hidden="true" />
+            <span class="mt-2 block h-3 w-1/2 rounded bg-[var(--cream)]" aria-hidden="true" />
+          </div>
+        </template>
+        <template v-else>
+          <CategoryCard v-for="category in categories" :key="category.slug" :category="category" />
+        </template>
+      </ScrollCarousel>
+      <UiEmptyState
+        v-else
+        :title="t('categoriesPage.viewAllCategories')"
+        :description="t('categoriesPage.noCategories')"
+      />
     </section>
 
     <section class="border-y border-[var(--border)] bg-[var(--surface)]">
@@ -449,20 +435,10 @@ onMounted(() => {
       @wishlist="addToWishlist"
     />
 
-    <a
-      v-if="useRuntimeConfig().public.telegramUrl"
-      :href="String(useRuntimeConfig().public.telegramUrl)"
-      target="_blank"
-      rel="noopener"
-      class="fixed bottom-20 right-4 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#229ED9] text-white shadow-xl md:bottom-6"
-      :aria-label="t('common.chat')"
-    >
-      <Icon name="heroicons:paper-airplane" class="h-5 w-5" />
-    </a>
     <button
-      v-if="showBackToTop"
+      v-if="showBackToTop && !categorySectionInView"
       type="button"
-      class="fixed bottom-20 left-4 z-50 grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface-raised)] shadow-xl md:bottom-6"
+      class="fixed bottom-[calc(8px_+_env(safe-area-inset-bottom))] right-2 z-50 grid h-10 w-10 place-items-center rounded-full border border-[var(--border)] bg-[var(--surface-raised)] shadow-xl md:bottom-6 md:right-6 md:h-11 md:w-11"
       :aria-label="t('common.backToTop')"
       @click="scrollToTop"
     >

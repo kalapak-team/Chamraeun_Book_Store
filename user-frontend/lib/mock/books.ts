@@ -1,8 +1,8 @@
 import type { ApiResponse, Book } from './types'
 
-const cover = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=800&q=85`
+const cover = (_id: string): string | null => null
 
-export const mockBooks: Book[] = [
+const baseMockBooks: Book[] = [
   { id:'1', slug:'the-river-of-stories', title_en:'The River of Stories', title_km:'ទន្លេនៃរឿងរ៉ាវ', author_en:'Sophea Vann', author_km:'សុភា វ៉ាន់', isbn:'978-1-23-000001-1', coverUrl:cover('photo-1544947950-fa07a98d237f'), price_usd:18.5, compare_at_price_usd:23, rating:4.8, reviewCount:124, category:'Khmer Literature', coverColor:'#6a4935', coverAccent:'#d8b66b', badge:'Sale', inStock:true, isBestseller:true, isStaffPick:true, stock:12, preOrder:false, description_en:'A lyrical journey through memory, family, and the waterways of Cambodia.', description_km:'ការធ្វើដំណើរដោយសាច់រឿងអារម្មណ៍អំពីការចងចាំ គ្រួសារ និងផ្លូវទឹកកម្ពុជា។', publishDate:'2025-03-14', pages:284, format:'Paperback' },
   { id:'2', slug:'a-garden-at-dawn', title_en:'A Garden at Dawn', title_km:'សួនច្បារព្រឹកព្រលឹម', author_en:'Mara Sok', author_km:'ម៉ារ៉ា សុខ', isbn:'978-1-23-000002-8', coverUrl:cover('photo-1543002588-bfa74002ed7e'), price_usd:14.9, compare_at_price_usd:null, rating:4.6, reviewCount:86, category:'Fiction', coverColor:'#40584a', coverAccent:'#eadca8', badge:'New', inStock:true, isBestseller:false, isStaffPick:true, stock:20, preOrder:false, description_en:'An intimate novel about renewal, friendship, and life at the edge of a Cambodian garden.', description_km:'ប្រលោមលោកស្និទ្ធអំពីការរស់ឡើងវិញ មិត្តភាព និងជីវិតនៅគែមសួនច្បារកម្ពុជា។', publishDate:'2025-05-06', pages:312, format:'Hardcover' },
   { id:'3', slug:'little-phnom-penh', title_en:'Little Phnom Penh', title_km:'ភ្នំពេញតូច', author_en:'Dara Kim', author_km:'ដារ៉ា គឹម', isbn:'978-1-23-000003-5', coverUrl:cover('photo-1512820790803-83ca734da794'), price_usd:11.25, compare_at_price_usd:null, rating:4.9, reviewCount:71, category:'Children', coverColor:'#b66f4d', coverAccent:'#f3d5a1', badge:'New', inStock:true, isBestseller:true, isStaffPick:false, stock:30, preOrder:false, description_en:'A warm illustrated story about a child discovering Phnom Penh.', description_km:'រឿងរូបភាពដ៏កក់ក្តៅអំពីកុមារដែលស្វែងរកភ្នំពេញ។', publishDate:'2024-11-18', pages:48, format:'Paperback' },
@@ -28,6 +28,25 @@ export const mockBooks: Book[] = [
   { id:'23', slug:'letters-to-siem-reap', title_en:'Letters to Siem Reap', title_km:'លិខិតទៅសៀមរាប', author_en:'Kosal Arun', author_km:'កុសល អរុណ', isbn:'978-1-23-000023-3', coverUrl:cover('photo-1496104679561-38d3af73f9b0'), price_usd:15.4, compare_at_price_usd:null, rating:4.8, reviewCount:83, category:'Fiction', coverColor:'#6b4d45', coverAccent:'#d8be78', badge:'New', inStock:true, isBestseller:true, isStaffPick:true, stock:15, preOrder:false, description_en:'Epistolary stories of return, distance, and belonging.', description_km:'រឿងរ៉ាវអំពីការវិលត្រឡប់ ចម្ងាយ និងការជាកម្មសិទ្ធិ។', publishDate:'2025-07-20', pages:276, format:'Paperback' },
   { id:'24', slug:'world-of-tomorrow', title_en:'World of Tomorrow', title_km:'ពិភពនៃថ្ងៃស្អែក', author_en:'Veasna Chhun', author_km:'វាសនា ឈុន', isbn:'978-1-23-000024-0', coverUrl:cover('photo-1532012197267-da84d127e765'), price_usd:23.25, compare_at_price_usd:null, rating:4.6, reviewCount:69, category:'Business', coverColor:'#354760', coverAccent:'#dfb45a', badge:null, inStock:false, isBestseller:false, isStaffPick:true, stock:0, preOrder:true, description_en:'A practical guide to responsible innovation and future-ready teams.', description_km:'មគ្គុទេសក៍អនុវត្តសម្រាប់ការច្នៃប្រឌិតទទួលខុសត្រូវ និងក្រុមពេលអនាគត។', publishDate:'2026-02-10', pages:320, format:'Hardcover' },
 ]
+
+export const mockBooks: Book[] = baseMockBooks.map((book) => ({
+  ...book,
+  subtitle_en: book.description_en.split('.')[0] ?? book.title_en,
+  subtitle_km: book.description_km,
+  authors: [{
+    name_en: book.author_en,
+    name_km: book.author_km,
+    slug: book.author_en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+  }],
+  publisher_en: 'Chamraeun Press',
+  publisher_km: 'សារព័ត៌មានចម្រើន',
+  language: book.category === 'Khmer Literature' ? 'Khmer' : 'English',
+  published_at: book.publishDate,
+  gallery: [],
+  dimensions: '13 × 20 cm',
+  weight_kg: book.format === 'Hardcover' ? 0.45 : 0.32,
+  edition: 'First edition',
+}))
 
 export const mockBookResponse: ApiResponse<Book[]> = {
   success:true,

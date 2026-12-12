@@ -57,6 +57,7 @@ export const useCartStore = defineStore('cart', () => {
     open,
     count,
     subtotalUsd,
+    freeShippingThresholdUsd,
     freeShippingRemainingUsd,
     add,
     setQuantity,

@@ -48,4 +48,15 @@ export interface Book {
   publishDate: string
   pages: number
   format: 'Paperback' | 'Hardcover' | 'Ebook'
+  subtitle_en?: string
+  subtitle_km?: string
+  authors?: Array<{ name_en: string; name_km: string; slug: string }>
+  publisher_en?: string
+  publisher_km?: string
+  language?: string
+  published_at?: string
+  gallery?: string[]
+  dimensions?: string
+  weight_kg?: number
+  edition?: string
 }

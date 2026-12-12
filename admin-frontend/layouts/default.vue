@@ -6,8 +6,15 @@ const ui = useAdminUiStore()
 const authenticated = useCookie<boolean>('chamraeun-admin-authenticated', { default: () => false })
 const role = useCookie<'admin' | 'staff'>('chamraeun-admin-role', { default: () => 'admin' })
 const languageCookie = useCookie<'en' | 'km'>('chamraeun-admin-locale', { default: () => 'en', sameSite: 'lax' })
+const languageOpen = ref(false)
+const themeOpen = ref(false)
 const notificationsOpen = ref(false)
 const profileOpen = ref(false)
+const languageMenuRef = ref<HTMLElement | null>(null)
+const languageButtonRef = ref<HTMLButtonElement | null>(null)
+const themeMenuRef = ref<HTMLElement | null>(null)
+const themeButtonRef = ref<HTMLButtonElement | null>(null)
+const sidebarTooltip = ref<{ label: string; left: number; top: number } | null>(null)
 
 interface NavigationLink {
   to: string
@@ -72,6 +79,18 @@ const activeItem = computed(() => allNavigationItems.value
   .filter((item) => route.path === item.to || (item.to !== '/' && route.path.startsWith(`${item.to}/`)))
   .sort((a, b) => b.to.length - a.to.length)[0])
 const pageTitle = computed(() => activeItem.value ? t(activeItem.value.label) : t('common.notFound'))
+const themeOptions = computed(() => [
+  { value: 'light' as const, label: t('header.themeLight'), icon: 'heroicons:sun' },
+  { value: 'dark' as const, label: t('header.themeDark'), icon: 'heroicons:moon' },
+  { value: 'system' as const, label: t('header.themeSystem'), icon: 'heroicons:computer-desktop' },
+])
+const themeButtonIcon = computed(() =>
+  ui.themePreference === 'system'
+    ? 'heroicons:computer-desktop'
+    : ui.themePreference === 'dark'
+      ? 'heroicons:moon'
+      : 'heroicons:sun',
+)
 const commandItems = computed(() => [
   ...allNavigationItems.value.map((item) => ({
     id: item.to,
@@ -131,10 +150,26 @@ const toggleSidebar = () => {
   if (import.meta.client && window.innerWidth < 1024) ui.mobileMenuOpen = !ui.mobileMenuOpen
   else ui.toggleSidebar()
 }
-const toggleLanguage = () => {
-  const next = locale.value === 'en' ? 'km' : 'en'
-  languageCookie.value = next
-  setLocale(next)
+const showSidebarTooltip = (event: MouseEvent, label: string, always = false) => {
+  if (!always && (!ui.sidebarCollapsed || ui.mobileMenuOpen)) return
+  const target = event.currentTarget
+  if (!(target instanceof HTMLElement)) return
+  const bounds = target.getBoundingClientRect()
+  sidebarTooltip.value = { label, left: bounds.right + 10, top: bounds.top + bounds.height / 2 }
+}
+const hideSidebarTooltip = () => {
+  sidebarTooltip.value = null
+}
+const setLanguage = (language: 'en' | 'km') => {
+  languageCookie.value = language
+  setLocale(language)
+  languageOpen.value = false
+  nextTick(() => languageButtonRef.value?.focus())
+}
+const setTheme = (preference: 'light' | 'dark' | 'system') => {
+  ui.setTheme(preference)
+  themeOpen.value = false
+  nextTick(() => themeButtonRef.value?.focus())
 }
 const signOut = async () => {
   authenticated.value = false
@@ -146,27 +181,47 @@ const navigateFromNotification = (href: string) => {
   notificationsOpen.value = false
   navigateTo(href)
 }
+const onDocumentPointerDown = (event: PointerEvent) => {
+  if (event.target instanceof Node) {
+    if (!languageMenuRef.value?.contains(event.target)) languageOpen.value = false
+    if (!themeMenuRef.value?.contains(event.target)) themeOpen.value = false
+  }
+}
 
 const onKeydown = (event: KeyboardEvent) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     openSearch()
   } else if (event.key === 'Escape') {
+    const wasLanguageOpen = languageOpen.value
+    const wasThemeOpen = themeOpen.value
     ui.mobileMenuOpen = false
     ui.commandPaletteOpen = false
+    languageOpen.value = false
+    themeOpen.value = false
     notificationsOpen.value = false
     profileOpen.value = false
+    if (wasThemeOpen) nextTick(() => themeButtonRef.value?.focus())
+    else if (wasLanguageOpen) nextTick(() => languageButtonRef.value?.focus())
   }
 }
 
 onMounted(() => {
-  ui.darkMode = localStorage.getItem('chamraeun-admin-theme') === 'dark'
-  document.documentElement.classList.toggle('dark', ui.darkMode)
+  ui.initializeTheme()
   if (languageCookie.value !== locale.value) setLocale(languageCookie.value)
+  document.addEventListener('pointerdown', onDocumentPointerDown)
   window.addEventListener('keydown', onKeydown)
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
-watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
+onBeforeUnmount(() => {
+  ui.disposeTheme()
+  document.removeEventListener('pointerdown', onDocumentPointerDown)
+  window.removeEventListener('keydown', onKeydown)
+})
+watch(() => route.fullPath, () => {
+  ui.mobileMenuOpen = false
+  languageOpen.value = false
+  themeOpen.value = false
+})
 </script>
 
 <template>
@@ -181,16 +236,37 @@ watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
       ]"
     >
       <div class="flex h-16 shrink-0 items-center justify-between border-b border-[var(--border)] px-4">
-        <NuxtLink to="/" class="flex min-w-0 items-center" @click="ui.mobileMenuOpen = false">
-          <img
-            src="/images/chamraeun-book-store-logo.png"
-            :alt="t('app.name')"
-            width="1536"
-            height="1024"
-            class="admin-brand-logo h-auto object-contain transition-all"
-            :class="ui.sidebarCollapsed && !ui.mobileMenuOpen ? 'w-10 lg:w-12' : 'w-32'"
+        <div
+          class="group relative grid h-full shrink-0 place-items-center"
+          :class="ui.sidebarCollapsed && !ui.mobileMenuOpen ? 'w-10 lg:w-12' : 'w-24'"
+        >
+          <NuxtLink
+            to="/"
+            class="flex min-w-0 items-center lg:group-hover:hidden"
+            @click="ui.mobileMenuOpen = false"
           >
-        </NuxtLink>
+            <img
+              src="/images/chamraeun-book-store-logo.png"
+              :alt="t('app.name')"
+              width="1536"
+              height="1024"
+              class="admin-brand-logo h-auto w-full object-contain transition-all"
+            >
+          </NuxtLink>
+          <button
+            type="button"
+            class="absolute left-1/2 top-1/2 hidden h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[var(--border)] bg-[var(--cream)] hover:bg-[var(--surface)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] lg:group-hover:grid"
+            :aria-label="t(ui.sidebarCollapsed ? 'header.expandSidebar' : 'header.collapseSidebar')"
+            @mouseenter="showSidebarTooltip($event, t(ui.sidebarCollapsed ? 'header.expandSidebar' : 'header.collapseSidebar'), true)"
+            @mouseleave="hideSidebarTooltip"
+            @click="hideSidebarTooltip(); ui.toggleSidebar()"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
         <button type="button" class="grid h-8 w-8 shrink-0 place-items-center rounded-lg hover:bg-[var(--cream)] lg:hidden" :aria-label="t('common.close')" @click="ui.mobileMenuOpen = false">
           <Icon name="heroicons:x-mark" class="h-5 w-5" aria-hidden="true" />
         </button>
@@ -206,13 +282,20 @@ watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
               <NuxtLink
                 :to="item.to"
                 :aria-current="isActive(item.to) ? 'page' : undefined"
+                :aria-label="ui.sidebarCollapsed && !ui.mobileMenuOpen ? t(item.label) : undefined"
                 class="group flex min-h-10 items-center gap-3 rounded-lg border-l-4 px-3 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
                 :class="[
                   isActive(item.to) ? 'border-l-[var(--gold)] bg-[var(--cream)] font-semibold text-[var(--primary)]' : 'border-l-transparent hover:bg-[var(--cream)]',
-                  ui.sidebarCollapsed && !ui.mobileMenuOpen ? 'lg:justify-center lg:px-0' : '',
+                  ui.sidebarCollapsed && !ui.mobileMenuOpen
+                    ? 'lg:mx-auto lg:h-10 lg:w-10 lg:justify-center lg:rounded-full lg:border lg:border-l lg:px-0'
+                    : '',
+                  ui.sidebarCollapsed && !ui.mobileMenuOpen
+                    ? isActive(item.to) ? 'lg:border-[var(--gold)]' : 'lg:border-[var(--border)]'
+                    : '',
                 ]"
-                :title="ui.sidebarCollapsed && !ui.mobileMenuOpen ? t(item.label) : undefined"
-                @click="ui.mobileMenuOpen = false"
+                @mouseenter="showSidebarTooltip($event, t(item.label))"
+                @mouseleave="hideSidebarTooltip"
+                @click="ui.mobileMenuOpen = false; hideSidebarTooltip()"
               >
                 <Icon :name="item.icon" class="h-5 w-5 shrink-0" aria-hidden="true" />
                 <span v-if="!ui.sidebarCollapsed || ui.mobileMenuOpen" class="min-w-0 flex-1 truncate">{{ t(item.label) }}</span>
@@ -225,7 +308,15 @@ watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
       </nav>
 
       <div class="shrink-0 border-t border-[var(--border)] p-3">
-        <button type="button" class="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-[var(--cream)]" :class="ui.sidebarCollapsed && !ui.mobileMenuOpen ? 'lg:justify-center lg:px-0' : ''" :title="ui.sidebarCollapsed && !ui.mobileMenuOpen ? t('navigation.profile') : undefined" @click="navigateTo('/profile')">
+        <button
+          type="button"
+          class="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium hover:bg-[var(--cream)]"
+          :class="ui.sidebarCollapsed && !ui.mobileMenuOpen ? 'lg:justify-center lg:px-0' : ''"
+          :aria-label="ui.sidebarCollapsed && !ui.mobileMenuOpen ? t('navigation.profile') : undefined"
+          @mouseenter="showSidebarTooltip($event, t('navigation.profile'))"
+          @mouseleave="hideSidebarTooltip"
+          @click="hideSidebarTooltip(); navigateTo('/profile')"
+        >
           <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--cream)] text-[10px] font-bold">{{ initials }}</span>
           <span v-if="!ui.sidebarCollapsed" class="min-w-0 truncate">{{ admin.data.value.profile.name }}</span>
         </button>
@@ -234,7 +325,7 @@ watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
 
     <div class="flex min-w-0 flex-1 flex-col">
       <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 backdrop-blur sm:px-6">
-        <button type="button" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-[var(--cream)]" :aria-label="ui.mobileMenuOpen ? t('common.close') : t('header.openMenu')" @click="toggleSidebar">
+        <button type="button" class="grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-[var(--cream)] lg:hidden" :aria-label="ui.mobileMenuOpen ? t('common.close') : t('header.openMenu')" @click="toggleSidebar">
           <Icon :name="ui.mobileMenuOpen ? 'heroicons:x-mark' : 'heroicons:bars-3'" class="h-5 w-5" aria-hidden="true" />
         </button>
         <button type="button" class="hidden min-w-0 flex-1 items-center gap-2 text-left text-xs text-[var(--text-muted)] md:flex" :aria-label="t('header.search')" @click="openSearch">
@@ -252,17 +343,85 @@ watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
           </nav>
         </div>
         <div class="ml-auto flex shrink-0 items-center gap-1">
-          <button type="button" class="hidden h-9 items-center rounded-lg px-2 text-xs font-medium hover:bg-[var(--cream)] sm:flex" :aria-label="t('header.language')" @click="toggleLanguage">
-            {{ locale === 'en' ? `${t('languages.english')} | ${t('languages.khmer')}` : `${t('languages.khmer')} | ${t('languages.english')}` }}
-          </button>
-          <button type="button" class="grid h-9 w-9 place-items-center rounded-lg hover:bg-[var(--cream)] sm:hidden" :aria-label="t('header.language')" @click="toggleLanguage">
-            <Icon name="heroicons:language" class="h-5 w-5" aria-hidden="true" />
-          </button>
-          <button type="button" class="grid h-9 w-9 place-items-center rounded-lg hover:bg-[var(--cream)]" :aria-label="ui.darkMode ? t('header.lightMode') : t('header.darkMode')" @click="ui.toggleDarkMode">
-            <Icon :name="ui.darkMode ? 'heroicons:sun' : 'heroicons:moon'" class="h-5 w-5" aria-hidden="true" />
-          </button>
+          <div ref="languageMenuRef" class="relative">
+            <button
+              ref="languageButtonRef"
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-[var(--border)] hover:bg-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              :aria-label="t('header.language')"
+              aria-controls="language-menu"
+              :aria-expanded="languageOpen"
+              @click="languageOpen = !languageOpen; themeOpen = false; notificationsOpen = false; profileOpen = false"
+            >
+              <Icon name="heroicons:globe-asia-australia" class="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div
+              v-if="languageOpen"
+              id="language-menu"
+              class="absolute right-0 top-full z-[var(--z-index-dropdown)] mt-2 w-56 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--text)] shadow-xl"
+              role="group"
+              :aria-label="t('header.language')"
+            >
+              <button
+                type="button"
+                class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                :class="{ 'font-semibold': locale === 'en' }"
+                :aria-pressed="locale === 'en'"
+                @click="setLanguage('en')"
+              >
+                <span class="fi fi-gb h-4 w-6 rounded-sm" aria-hidden="true" />
+                <span class="flex-1">{{ t('languages.english') }}</span>
+                <Icon v-if="locale === 'en'" name="heroicons:check" class="h-5 w-5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                :class="{ 'font-semibold': locale === 'km' }"
+                :aria-pressed="locale === 'km'"
+                @click="setLanguage('km')"
+              >
+                <span class="fi fi-kh h-4 w-6 rounded-sm" aria-hidden="true" />
+                <span class="flex-1">{{ t('languages.khmer') }}</span>
+                <Icon v-if="locale === 'km'" name="heroicons:check" class="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <div ref="themeMenuRef" class="relative">
+            <button
+              ref="themeButtonRef"
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-[var(--border)] hover:bg-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              :aria-label="t('header.themeMenu')"
+              aria-controls="theme-menu"
+              :aria-expanded="themeOpen"
+              @click="themeOpen = !themeOpen; languageOpen = false; notificationsOpen = false; profileOpen = false"
+            >
+              <Icon :name="themeButtonIcon" class="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div
+              v-if="themeOpen"
+              id="theme-menu"
+              class="absolute right-0 top-full z-[var(--z-index-dropdown)] mt-2 w-52 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 text-[var(--text)] shadow-xl"
+              role="group"
+              :aria-label="t('header.themeMenu')"
+            >
+              <button
+                v-for="option in themeOptions"
+                :key="option.value"
+                type="button"
+                class="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm hover:bg-[var(--cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                :class="{ 'font-semibold': ui.themePreference === option.value }"
+                :aria-pressed="ui.themePreference === option.value"
+                @click="setTheme(option.value)"
+              >
+                <Icon :name="option.icon" class="h-5 w-5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+                <span class="flex-1">{{ option.label }}</span>
+                <Icon v-if="ui.themePreference === option.value" name="heroicons:check" class="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
           <div class="relative">
-            <button type="button" class="relative grid h-9 w-9 place-items-center rounded-lg hover:bg-[var(--cream)]" :aria-label="t('header.notifications')" :aria-expanded="notificationsOpen" @click="notificationsOpen = !notificationsOpen; profileOpen = false">
+            <button type="button" class="relative grid h-9 w-9 place-items-center rounded-full border border-[var(--border)] hover:bg-[var(--cream)]" :aria-label="t('header.notifications')" :aria-expanded="notificationsOpen" @click="notificationsOpen = !notificationsOpen; profileOpen = false">
               <Icon name="heroicons:bell" class="h-5 w-5" aria-hidden="true" />
               <span v-if="notifications.length" class="absolute right-1 top-1 h-2 w-2 rounded-full bg-[var(--error)]" />
             </button>
@@ -322,5 +481,16 @@ watch(() => route.fullPath, () => { ui.mobileMenuOpen = false })
       @select="chooseCommand"
     />
     <AdminToast />
+    <Teleport to="body">
+      <div
+        v-if="sidebarTooltip"
+        role="tooltip"
+        class="pointer-events-none fixed z-[var(--z-index-toast)] -translate-y-1/2 whitespace-nowrap rounded-lg bg-[var(--text)] px-3 py-2 text-sm font-medium text-[var(--surface)] shadow-lg"
+        :style="{ left: `${sidebarTooltip.left}px`, top: `${sidebarTooltip.top}px` }"
+      >
+        <span class="absolute -left-1 top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-[var(--text)]" aria-hidden="true" />
+        {{ sidebarTooltip.label }}
+      </div>
+    </Teleport>
   </div>
 </template>

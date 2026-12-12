@@ -2,6 +2,7 @@
 @import '@fontsource/inter/500.css';
 @import '@fontsource/inter/600.css';
 @import '@fontsource/lora/400.css';
+@import 'flag-icons/css/flag-icons.min.css';
 @import 'tailwindcss';
 @import '../../../design-tokens.css';
 
@@ -9,4 +10,8 @@
   letter-spacing: 0;
   line-height: 1.5;
   text-transform: none;
+}
+
+.dark .brand-logo {
+  filter: brightness(0) invert(1);
 }

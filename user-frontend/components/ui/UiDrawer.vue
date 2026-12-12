@@ -2,6 +2,7 @@
 const props = defineProps<{
   open: boolean
   title: string
+  id?: string
   side?: 'left' | 'right'
 }>()
 const emit = defineEmits<{ close: [] }>()
@@ -9,6 +10,26 @@ const { t } = useI18n()
 const closeLabel = computed(() => t('common.close'))
 const panel = ref<HTMLElement | null>(null)
 let previouslyFocused: HTMLElement | null = null
+let openDrawerCount = 0
+let bodyOverflowBeforeLock = ''
+let hasScrollLock = false
+
+const acquireBodyScrollLock = () => {
+  if (!import.meta.client || hasScrollLock) return
+  if (openDrawerCount === 0) {
+    bodyOverflowBeforeLock = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+  }
+  openDrawerCount += 1
+  hasScrollLock = true
+}
+
+const releaseBodyScrollLock = () => {
+  if (!import.meta.client || !hasScrollLock) return
+  openDrawerCount = Math.max(0, openDrawerCount - 1)
+  hasScrollLock = false
+  if (openDrawerCount === 0) document.body.style.overflow = bodyOverflowBeforeLock
+}
 
 const closeOnEscape = (event: KeyboardEvent) => {
   if (event.key === 'Escape') {
@@ -33,8 +54,10 @@ const closeOnEscape = (event: KeyboardEvent) => {
 
 watch(() => props.open, async (open) => {
   if (!open || !import.meta.client) return
+  acquireBodyScrollLock()
   previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
   await nextTick()
+  if (!props.open) return
   panel.value?.querySelector<HTMLElement>(
     'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
   )?.focus()
@@ -45,11 +68,15 @@ watch(() => props.open, (open) => {
   if (!import.meta.client) return
   if (!open) {
     window.removeEventListener('keydown', closeOnEscape)
+    releaseBodyScrollLock()
     previouslyFocused?.focus()
   }
 })
 
-onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', closeOnEscape)
+  releaseBodyScrollLock()
+})
 </script>
 
 <template>
@@ -62,6 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', closeOnEscape))
         @click="$emit('close')"
       />
       <aside
+        :id="id"
         ref="panel"
         class="absolute bottom-0 top-0 overflow-y-auto bg-[var(--surface-raised)] p-5 shadow-2xl"
         :class="props.side === 'right' ? 'right-0 w-full max-w-[420px]' : 'left-0 w-[min(88vw,22rem)]'"

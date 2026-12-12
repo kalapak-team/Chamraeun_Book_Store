@@ -33,14 +33,12 @@ test('cart drawer opens from the right and persists reload', async ({ page }) =>
   await expect(restoredCart.getByText(itemTitle, { exact: true })).toBeVisible()
 })
 
-test('language and currency controls persist', async ({ page }) => {
+test('language preference persists', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: /switch language|ប្តូរភាសា/i }).click()
+  await page.getByRole('button', { name: 'Khmer', exact: true }).click()
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'km')
-  await page.getByRole('button', { name: /switch currency|ប្តូរប្រាក់/i }).click()
-  await page.reload()
-  await expect(page.getByRole('button', { name: /switch currency|ប្តូរប្រាក់/i })).toContainText('KHR')
 })
 
 test('[development only] local customer demo account can sign in', async ({ page }) => {

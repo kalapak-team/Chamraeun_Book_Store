@@ -14,6 +14,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       link: [
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico?v=2' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
         {
@@ -37,6 +38,7 @@ export default defineNuxtConfig({
       exchangeRate: 4100,
       promoEndDate: '2026-12-31T23:59:59+07:00',
       telegramUrl: 'https://t.me/chamraeunbookstore',
+      contactPhone: '+855 23 456 789',
       cookieConsent: false,
     },
   },

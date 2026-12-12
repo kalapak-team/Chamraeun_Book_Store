@@ -6,7 +6,15 @@ const { t } = useI18n()
   <footer class="border-t border-[var(--border)] bg-[var(--surface)]">
     <div class="mx-auto grid max-w-[1280px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-5 lg:px-8">
       <div class="lg:col-span-2">
-        <NuxtLink to="/" class="font-serif text-xl">{{ t('app.name') }}</NuxtLink>
+        <NuxtLink to="/" class="inline-flex">
+          <img
+            src="/images/chamraeun-book-store-logo.png"
+            :alt="t('app.name')"
+            width="1536"
+            height="1024"
+            class="brand-logo h-auto w-36 object-contain"
+          />
+        </NuxtLink>
         <p class="mt-4 max-w-sm text-sm leading-7 text-[var(--text-muted)]">{{ t('footer.about') }}</p>
       </div>
       <div>
@@ -38,8 +46,6 @@ const { t } = useI18n()
         <div class="mt-5 flex flex-wrap gap-2 text-[10px] font-bold">
           <span class="rounded border border-[var(--border)] px-2 py-1">KHQR</span>
           <span class="rounded border border-[var(--border)] px-2 py-1">ABA</span>
-          <span class="rounded border border-[var(--border)] px-2 py-1">VISA</span>
-          <span class="rounded border border-[var(--border)] px-2 py-1">COD</span>
         </div>
       </div>
     </div>

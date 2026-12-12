@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-screen bg-[var(--page-bg)] text-[var(--text)] transition-colors">
+  <div class="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--text)] transition-colors">
     <SiteHeader />
-    <main>
+    <main class="flex-1">
       <slot />
     </main>
     <SiteFooter />

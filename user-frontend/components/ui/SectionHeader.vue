@@ -1,11 +1,23 @@
 <script setup lang="ts">
-defineProps<{ title: string; eyebrow?: string; viewAllLabel?: string; viewAllTo?: string }>()
+defineProps<{
+  title: string
+  eyebrow?: string
+  eyebrowNormal?: boolean
+  viewAllLabel?: string
+  viewAllTo?: string
+}>()
 </script>
 
 <template>
   <div class="mb-8 flex items-end justify-between gap-4">
     <div>
-      <p v-if="eyebrow" class="mb-2 text-xs font-bold uppercase text-[var(--gold)]">{{ eyebrow }}</p>
+      <p
+        v-if="eyebrow"
+        class="mb-2 text-xs font-bold text-[var(--gold)]"
+        :class="{ 'uppercase tracking-[0.12em]': !eyebrowNormal }"
+      >
+        {{ eyebrow }}
+      </p>
       <h2 class="font-serif text-3xl sm:text-4xl">{{ title }}</h2>
     </div>
     <NuxtLink

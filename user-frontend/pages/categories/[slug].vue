@@ -1,24 +1,56 @@
 <script setup lang="ts">
-import { mockBooks } from '~/lib/mock/books'
 import BookCard from '~/components/books/BookCard.vue'
+import UiBreadcrumbs from '~/components/ui/UiBreadcrumbs.vue'
+import { getCategoryName, mockCategories } from '~/lib/mock/categories'
+import { mockBooks } from '~/lib/mock/books'
+
 const route = useRoute()
 const { t, locale } = useI18n()
-const mapping: Record<string, { en:string; km:string }> = {
-  'khmer-literature': { en:'Khmer Literature', km:'អក្សរសាស្ត្រខ្មែរ' }, fiction:{en:'Fiction',km:'ប្រលោមលោក'},
-  children:{en:'Children',km:'កុមារ'}, education:{en:'Education',km:'ការអប់រំ'}, 'self-help':{en:'Self-help',km:'អភិវឌ្ឍខ្លួន'},
-  business:{en:'Business',km:'ពាណិជ្ជកម្ម'}, history:{en:'History',km:'ប្រវត្តិសាស្ត្រ'}, comics:{en:'Comics',km:'ប្រលោមកំប្លែង'},
+const selectedCategory = mockCategories.find((item) => item.slug === String(route.params.slug))
+
+if (!selectedCategory) {
+  throw createError({ statusCode: 404, statusMessage: t('error.notFound') })
 }
-const category = computed(() => mapping[String(route.params.slug)] ?? mapping.fiction!)
-const books = computed(() => mockBooks.filter((book) => book.category === category.value!.en))
-useHead({ title: `${locale.value === 'km' ? category.value!.km : category.value!.en} | ${t('app.name')}` })
+
+const category = selectedCategory
+const categoryName = computed(() => getCategoryName(category, locale.value))
+const books = computed(() => mockBooks.filter((book) => book.category === category.bookCategory))
+const breadcrumbs = computed(() => [
+  { label: t('header.home'), href: '/' },
+  { label: t('pages.categories'), href: '/categories' },
+  { label: categoryName.value },
+])
+
+useHead({
+  title: `${categoryName.value} | ${t('app.name')}`,
+  meta: [{ name: 'description', content: t('categoriesPage.description') }],
+})
 </script>
+
 <template>
-  <div class="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
-    <h1 class="font-serif text-4xl">{{ locale === 'km' ? category.km : category.en }}</h1>
+  <main class="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8">
+    <UiBreadcrumbs :items="breadcrumbs" :label="t('account.breadcrumbs')" />
+    <header class="mt-5">
+      <h1 class="font-serif text-4xl text-[var(--text)] sm:text-5xl">
+        {{ categoryName }}
+      </h1>
+    </header>
+
     <div v-if="books.length" class="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-      <BookCard v-for="book in books" :key="book.id" :book="book"
-        @add="useCartStore().add($event)" @wishlist="useWishlistStore().toggle($event)" @quick-view="navigateTo(`/books/${$event.slug}`)" />
+      <BookCard
+        v-for="book in books"
+        :key="book.id"
+        :book="book"
+        @add="useCartStore().add($event)"
+        @wishlist="useWishlistStore().toggle($event)"
+        @quick-view="navigateTo(`/books/${$event.slug}`)"
+      />
     </div>
-    <p v-else class="mt-10 rounded-xl border border-dashed border-[var(--border)] p-10 text-center text-[var(--text-muted)]">{{ t('states.empty') }}</p>
-  </div>
+    <p
+      v-else
+      class="mt-10 rounded-xl border border-dashed border-[var(--border)] p-10 text-center leading-relaxed text-[var(--text-muted)]"
+    >
+      {{ t('states.empty') }}
+    </p>
+  </main>
 </template>

@@ -26,6 +26,8 @@ const toneClass = computed(() => {
     outOfStock: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
     verified: 'bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200',
     unverified: 'bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-200',
+    blocked: 'bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200',
+    unblocked: 'bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200',
   } as const
   const variants = {
     neutral: 'bg-[var(--cream)] text-[var(--text)]',

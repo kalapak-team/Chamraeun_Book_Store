@@ -51,6 +51,7 @@ export interface AdminAuthor {
   email: string
   country: string
   bookCount: number
+  photo?: string
 }
 
 export interface AdminPublisher {
@@ -133,6 +134,7 @@ export interface AdminReview {
 export interface AdminBanner {
   id: string
   title: LocalizedText
+  image?: string
   position: 'hero' | 'sidebar' | 'footer'
   link: string
   startsAt: string
@@ -191,6 +193,12 @@ export interface AdminMockData {
     payments: { khqr: boolean; aba: boolean; cod: boolean }
     notificationEmail: string
     promoEndDate: string
+    shippingZones: Array<{ name: LocalizedText; feeUsdCents: number }>
+    social: { facebook: string; instagram: string; website: string }
+    seo: { title: LocalizedText; description: LocalizedText }
+    orderEmailTemplate: LocalizedText
+    languages: Array<'en' | 'km'>
+    notifications: { orderUpdates: boolean; lowStock: boolean; promotions: boolean }
   }
   books: AdminBook[]
   authors: AdminAuthor[]
@@ -231,6 +239,18 @@ const seedData: AdminMockData = {
     payments: { khqr: true, aba: true, cod: true },
     notificationEmail: 'admin@chamraeun.test',
     promoEndDate: '2026-12-31',
+    shippingZones: [
+      { name: english('Phnom Penh', 'ភ្នំពេញ'), feeUsdCents: 150 },
+      { name: english('Outside Phnom Penh', 'ក្រៅក្រុងភ្នំពេញ'), feeUsdCents: 300 },
+    ],
+    social: { facebook: 'https://facebook.com/chamraeunbookstore', instagram: '', website: 'https://chamraeunbookstore.com' },
+    seo: {
+      title: english('Chamraeun Book Store', 'ហាងលក់សៀវភៅ ចម្រើន'),
+      description: english('Books and stories for every reader.', 'សៀវភៅ និងរឿងរ៉ាវសម្រាប់អ្នកអានគ្រប់រូប។'),
+    },
+    orderEmailTemplate: english('Thank you for your order. We will update you when it ships.', 'សូមអរគុណសម្រាប់ការបញ្ជាទិញ។ យើងនឹងជូនដំណឹងពេលបានដឹកចេញ។'),
+    languages: ['en', 'km'],
+    notifications: { orderUpdates: true, lowStock: true, promotions: false },
   },
   books: [
     { id: 'book-001', sku: 'CB-001', isbn: '978-9924-00-001-1', title: english('The River of Stories', 'ទន្លេនៃរឿងរ៉ាវ'), description: english('A literary journey along the Mekong.', 'ដំណើរអក្សរសាស្ត្រតាមដងទន្លេមេគង្គ។'), authorIds: ['author-001'], publisherId: 'publisher-001', categoryIds: ['category-001'], priceUsdCents: 1850, compareAtUsdCents: 2200, costUsdCents: 950, stock: 8, lowStockThreshold: 10, pages: 284, language: 'en', format: 'paperback', publishedAt: '2026-03-10', coverColor: '#80513a', status: 'published', featured: true, staffPick: true, sold: 128, seoTitle: english('The River of Stories | Chamraeun', 'ទន្លេនៃរឿងរ៉ាវ | ចម្រើន'), seoDescription: english('Discover a moving story from Cambodia.', 'ស្វែងរករឿងរ៉ាវដ៏កក់ក្តៅពីកម្ពុជា។') },

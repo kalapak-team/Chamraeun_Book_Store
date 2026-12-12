@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import type { AdminOrder, OrderStatus } from '~/composables/useAdminMock'
-import { getOrderTotalUsdCents } from '~/composables/useAdminMock'
+import { getOrderTotalUsdCents, type OrderStatus } from '~/composables/useAdminMock'
 
 type ConfirmableStatus = 'cancelled' | 'refunded'
 type PrintKind = 'invoice' | 'packingSlip'
 
-definePageMeta({ middleware: 'auth', layout: 'default' })
+definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const { t, locale } = useI18n()

@@ -17,6 +17,12 @@ body {
   font-size: 14px;
 }
 
+:lang(km) {
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-transform: none;
+}
+
 .dark .admin-brand-logo {
   filter: brightness(0) invert(1);
 }

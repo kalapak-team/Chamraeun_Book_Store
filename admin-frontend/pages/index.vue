@@ -5,7 +5,7 @@ import { getOrderTotalUsdCents } from '~/composables/useAdminMock'
 type DashboardRange = 'today' | 'sevenDays' | 'thirtyDays' | 'thisMonth' | 'custom'
 type DashboardMode = 'revenue' | 'orders'
 
-definePageMeta({ middleware: 'auth', layout: 'default' })
+definePageMeta({ layout: 'default' })
 
 const { t, locale } = useI18n()
 const admin = useAdminMock()

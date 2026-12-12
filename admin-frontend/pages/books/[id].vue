@@ -28,7 +28,7 @@ interface BookForm {
   gallery: string[]
 }
 
-definePageMeta({ middleware: 'auth', layout: 'default' })
+definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const router = useRouter()
@@ -181,7 +181,7 @@ const validate = () => {
   if (!form.value.categoryIds.length) nextErrors.categories = t('books.validation.categories')
   if (!form.value.publisherId) nextErrors.publisherId = t('books.validation.publisher')
   const price = Number(form.value.price)
-  if (!Number.isFinite(price) || price < 0) nextErrors.price = t('books.validation.price')
+  if (!form.value.price.trim() || !Number.isFinite(price) || price < 0) nextErrors.price = t('books.validation.price')
   const compareAtPrice = Number(form.value.compareAtPrice)
   if (form.value.compareAtPrice && (!Number.isFinite(compareAtPrice) || compareAtPrice < 0)) nextErrors.compareAtPrice = t('books.validation.price')
   const cost = Number(form.value.cost)
@@ -257,6 +257,7 @@ const discard = async () => {
     await router.push('/books')
   }
 }
+const saveCurrent = () => save()
 
 onBeforeRouteLeave(() => {
   if (dirty.value && !window.confirm(t('common.unsavedChanges'))) return false
@@ -273,7 +274,7 @@ useHead(() => ({
       <template #actions>
         <button type="button" class="h-10 rounded-lg border border-[var(--border)] px-4 text-sm font-semibold hover:bg-[var(--cream)]" @click="discard">{{ t('books.discard') }}</button>
         <button type="button" class="h-10 rounded-lg border border-[var(--border)] px-4 text-sm font-semibold hover:bg-[var(--cream)]" @click="save(true)">{{ t('common.saveAndAddAnother') }}</button>
-        <button type="button" class="h-10 rounded-lg bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] hover:opacity-90" @click="save">{{ t('common.save') }}</button>
+        <button type="button" class="h-10 rounded-lg bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] hover:opacity-90" @click="saveCurrent">{{ t('common.save') }}</button>
       </template>
     </AdminPageHeader>
 

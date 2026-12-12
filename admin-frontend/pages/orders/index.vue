@@ -3,9 +3,9 @@ import type { OrderStatus } from '~/composables/useAdminMock'
 
 type OrderFilter = 'all' | OrderStatus
 
-definePageMeta({ middleware: 'auth', layout: 'default' })
+definePageMeta({ layout: 'default' })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { data } = useAdminMock()
 const { formatMoney, formatDate } = useAdminFormat()
 const view = useAdminViewState()
@@ -42,7 +42,7 @@ const rows = computed(() => filteredOrders.value.map((order) => {
     customer: customer?.name ?? t('common.unknownCustomer'),
     date: formatDate(order.placedAt),
     itemCount,
-    total: formatMoney(order.items.reduce((sum, item) => sum + item.unitPriceUsdCents * item.quantity, 0) + order.shippingFeeUsdCents - order.discountUsdCents),
+    total: order.items.reduce((sum, item) => sum + item.unitPriceUsdCents * item.quantity, 0) + order.shippingFeeUsdCents - order.discountUsdCents,
     payment: t(`payments.methods.${order.paymentMethod}`),
     status: order.status,
   }
@@ -52,7 +52,7 @@ const columns = computed(() => [
   { key: 'customer', label: t('common.customer'), sortable: true },
   { key: 'date', label: t('common.date'), sortable: true },
   { key: 'itemCount', label: t('common.items'), sortable: true },
-  { key: 'total', label: t('common.total') },
+  { key: 'total', label: t('common.total'), sortable: true, format: (value: string | number | boolean | null) => formatMoney(Number(value)) },
   { key: 'payment', label: t('common.payment') },
   { key: 'status', label: t('common.status'), status: true },
 ])
@@ -62,8 +62,6 @@ const resetFilters = () => {
   startDate.value = ''
   endDate.value = ''
 }
-const localized = (name: { en: string; km: string }) => locale.value === 'km' ? name.km : name.en
-
 useHead(() => ({ title: `${t('navigation.orders')} | ${t('app.name')}` }))
 </script>
 

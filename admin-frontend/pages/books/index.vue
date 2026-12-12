@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { AdminBook, BookStatus } from '~/composables/useAdminMock'
 
-definePageMeta({ middleware: 'auth', layout: 'default' })
+definePageMeta({ layout: 'default' })
 
 const { t, locale } = useI18n()
 const { data } = useAdminMock()
-const { formatMoney, formatDate } = useAdminFormat()
+const { formatMoney } = useAdminFormat()
 const { addToast } = useAdminToast()
 const view = useAdminViewState()
 const selectedCategory = ref('all')
@@ -54,7 +54,7 @@ const rows = computed(() => filteredBooks.value.map((book) => {
     title: localized(book.title),
     author: authors.join(', '),
     category: categories.join(', '),
-    price: formatMoney(book.priceUsdCents, 'USD'),
+    price: book.priceUsdCents,
     stock: book.stock,
     lowStockThreshold: book.lowStockThreshold,
     stockLevel,
@@ -68,7 +68,7 @@ const columns = computed(() => [
   { key: 'title', label: t('common.title'), sortable: true },
   { key: 'author', label: t('common.author'), sortable: true },
   { key: 'category', label: t('common.category'), sortable: true },
-  { key: 'price', label: t('common.price'), sortable: true },
+  { key: 'price', label: t('common.price'), sortable: true, format: (value: string | number | boolean | null) => formatMoney(Number(value), 'USD') },
   { key: 'stock', label: t('common.stock'), sortable: true },
   { key: 'status', label: t('common.status'), status: true },
   { key: 'sold', label: t('common.sold'), sortable: true },

@@ -26,13 +26,13 @@ const searchInput = ref<HTMLInputElement | null>(null)
 const activeSuggestion = ref(-1)
 
 const categories = [
-  { slug: 'khmer-literature', en: 'Khmer Literature', km: 'អក្សរសាស្ត្រខ្មែរ', icon: 'heroicons:book-open' },
-  { slug: 'fiction', en: 'Fiction', km: 'ប្រលោមលោក', icon: 'heroicons:swatch' },
-  { slug: 'children', en: 'Children', km: 'កុមារ', icon: 'heroicons:face-smile' },
-  { slug: 'education', en: 'Education', km: 'ការអប់រំ', icon: 'heroicons:academic-cap' },
-  { slug: 'self-help', en: 'Self-help', km: 'អភិវឌ្ឍខ្លួន', icon: 'heroicons:sparkles' },
-  { slug: 'business', en: 'Business', km: 'ពាណិជ្ជកម្ម', icon: 'heroicons:briefcase' },
-]
+  { slug: 'khmer-literature', label: 'header.category.khmerLiterature', icon: 'heroicons:book-open' },
+  { slug: 'fiction', label: 'header.category.fiction', icon: 'heroicons:swatch' },
+  { slug: 'children', label: 'header.category.children', icon: 'heroicons:face-smile' },
+  { slug: 'education', label: 'header.category.education', icon: 'heroicons:academic-cap' },
+  { slug: 'self-help', label: 'header.category.selfHelp', icon: 'heroicons:sparkles' },
+  { slug: 'business', label: 'header.category.business', icon: 'heroicons:briefcase' },
+] as const
 
 const suggestions = computed(() => {
   const normalized = query.value.trim().toLowerCase()
@@ -57,6 +57,9 @@ const toggleLanguage = () => {
   setLocale(nextLocale)
 }
 const toggleCurrency = () => ui.setCurrency(ui.currency === 'USD' ? 'KHR' : 'USD')
+const shortLanguageLabel = computed(() =>
+  locale.value === 'en' ? t('language.shortEnglish') : t('language.shortKhmer'),
+)
 
 const submitSearch = () => {
   const search = query.value.trim()
@@ -107,8 +110,9 @@ onMounted(() => {
           <Icon name="heroicons:bars-3" class="h-6 w-6" />
         </button>
         <NuxtLink to="/" class="min-w-0 shrink-0">
-          <span class="block max-w-[170px] truncate font-serif text-lg leading-5 sm:max-w-none sm:text-xl">
-            {{ t('app.name') }}
+          <span class="block max-w-[140px] truncate font-serif text-lg leading-5 sm:max-w-none sm:text-xl">
+            <span class="sm:hidden">{{ t('app.shortName') }}</span>
+            <span class="hidden sm:inline">{{ t('app.name') }}</span>
           </span>
           <span class="hidden text-[9px] tracking-[0.28em] text-[var(--gold)] sm:block">
             {{ t('header.brandLine') }}
@@ -127,7 +131,7 @@ onMounted(() => {
               :to="`/categories/${category.slug}`" class="flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold hover:bg-[var(--cream)]"
               @click="megaOpen = false">
               <Icon :name="category.icon" class="h-5 w-5 text-[var(--gold)]" />
-              {{ locale === 'km' ? category.km : category.en }}
+              {{ t(category.label) }}
             </NuxtLink>
           </div>
         </nav>
@@ -160,9 +164,10 @@ onMounted(() => {
         <div class="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
           <button type="button" class="flex h-10 items-center rounded-full px-2 text-xs font-bold"
             :aria-label="t('language.switchTo')" @click="toggleLanguage">
-            {{ locale === 'en' ? 'EN | KM' : 'ខ្មែរ | EN' }}
+            <span class="sm:hidden">{{ shortLanguageLabel }}</span>
+            <span class="hidden sm:inline">{{ t('language.switchDisplay') }}</span>
           </button>
-          <button type="button" class="flex h-10 items-center rounded-full px-2 text-xs font-bold"
+          <button type="button" class="flex h-10 items-center rounded-full px-1 text-xs font-bold"
             :aria-label="t('currency.switchTo')" @click="toggleCurrency">
             {{ ui.currency }}
           </button>
@@ -194,7 +199,7 @@ onMounted(() => {
       <nav class="grid gap-1">
         <NuxtLink v-for="category in categories" :key="category.slug" :to="`/categories/${category.slug}`"
           class="rounded-lg px-3 py-3 text-sm font-medium hover:bg-[var(--cream)]" @click="mobileOpen = false">
-          {{ locale === 'km' ? category.km : category.en }}
+          {{ t(category.label) }}
         </NuxtLink>
       </nav>
     </UiDrawer>

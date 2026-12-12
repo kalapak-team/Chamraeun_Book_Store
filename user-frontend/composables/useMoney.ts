@@ -1,6 +1,5 @@
 export const useMoney = () => {
   const config = useRuntimeConfig()
-  const { locale } = useI18n()
   const ui = useUiStore()
   const exchangeRate = computed(() => Number(config.public.exchangeRate || 4100))
 
@@ -10,7 +9,7 @@ export const useMoney = () => {
   }
 
   const usd = (value: number) =>
-    new Intl.NumberFormat(locale.value === 'km' ? 'km-KH' : 'en-US', {
+    new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: 'USD',
       minimumFractionDigits: 2,
@@ -18,7 +17,7 @@ export const useMoney = () => {
     }).format(value)
 
   const khr = (value: number) =>
-    new Intl.NumberFormat(locale.value === 'km' ? 'km-KH' : 'en-US', {
+    new Intl.NumberFormat('en-US', {
       style: 'decimal',
       maximumFractionDigits: 0,
     }).format(roundKhr(value)).replace(/^/, '៛')

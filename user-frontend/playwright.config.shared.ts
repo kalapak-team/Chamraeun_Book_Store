@@ -3,7 +3,12 @@ import { defineConfig, devices } from '@playwright/test'
 type ServerMode = 'dev' | 'preview'
 
 const serverCommand = (app: string, mode: ServerMode, port: number) =>
-  `node ../scripts/run-nuxt-guarded.mjs ${app} ${mode} --host 127.0.0.1 --port ${port}`
+  mode === 'preview'
+    ? `node ../scripts/run-nuxt-guarded.mjs ${app} ${mode} --port ${port}`
+    : `node ../scripts/run-nuxt-guarded.mjs ${app} ${mode} --host 127.0.0.1 --port ${port}`
+
+const serverEnv = (mode: ServerMode) =>
+  mode === 'preview' ? { HOST: '127.0.0.1' } : undefined
 
 export const createPlaywrightConfig = (mode: ServerMode) =>
   defineConfig({
@@ -11,6 +16,7 @@ export const createPlaywrightConfig = (mode: ServerMode) =>
     fullyParallel: false,
     retries: 0,
     reporter: 'line',
+    grepInvert: mode === 'preview' ? /\[development only\]/ : /\[preview only\]/,
     use: {
       baseURL: 'http://127.0.0.1:3000',
       trace: 'retain-on-failure',
@@ -25,12 +31,14 @@ export const createPlaywrightConfig = (mode: ServerMode) =>
     webServer: [
       {
         command: serverCommand('user-frontend', mode, 3000),
+        env: serverEnv(mode),
         url: 'http://127.0.0.1:3000',
         reuseExistingServer: false,
         timeout: 120_000,
       },
       {
         command: serverCommand('admin-frontend', mode, 3001),
+        env: serverEnv(mode),
         url: 'http://127.0.0.1:3001',
         reuseExistingServer: false,
         timeout: 120_000,

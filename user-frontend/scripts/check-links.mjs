@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 
 const routes = [
   '/', '/books', '/books/the-river-of-stories', '/categories', '/categories/fiction',
-  '/authors', '/search', '/deals', '/cart', '/wishlist', '/login', '/register',
+  '/authors', '/authors/sophea-vann', '/search', '/deals', '/cart', '/wishlist', '/login', '/register',
   '/forgot-password', '/reset-password', '/verify-email', '/about', '/contact',
   '/faq', '/shipping', '/returns', '/privacy', '/terms', '/stores',
 ]

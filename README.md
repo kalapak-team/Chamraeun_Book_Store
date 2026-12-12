@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="user-frontend/public/images/chamraeun-book-store-logo.png" alt="Chamraeun Book Store logo" width="180">
+  <img src="admin-frontend/public/images/chamraeun-book-store-logo.png" alt="Chamraeun Book Store logo" width="180">
 </p>
 
 <h1 align="center">Chamraeun Book Store | ហាងលក់សៀវភៅ ចម្រើន</h1>

@@ -41,4 +41,11 @@ export interface Book {
   inStock: boolean
   isBestseller: boolean
   isStaffPick: boolean
+  stock: number
+  preOrder: boolean
+  description_en: string
+  description_km: string
+  publishDate: string
+  pages: number
+  format: 'Paperback' | 'Hardcover' | 'Ebook'
 }

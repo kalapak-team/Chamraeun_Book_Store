@@ -151,8 +151,10 @@ const toggleColumn = (key: string) => {
               <input type="checkbox" :checked="selectedIds.includes(row.id)" :aria-label="t('common.selectRow', { name: String(row.name ?? row.id) })" @change="toggleRow(row.id)" />
             </td>
             <td v-for="column in visibleColumns" :key="column.key" class="max-w-72 px-4 py-2">
-              <AdminBadge v-if="column.status" :status="String(row[column.key])" />
-              <span v-else class="block truncate">{{ displayValue(column, row) }}</span>
+              <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
+                <AdminBadge v-if="column.status" :status="String(row[column.key])" />
+                <span v-else class="block truncate">{{ displayValue(column, row) }}</span>
+              </slot>
             </td>
             <td v-if="$slots.actions" class="px-4 py-2 text-right"><slot name="actions" :row="row" /></td>
           </tr>
@@ -168,8 +170,10 @@ const toggleColumn = (key: string) => {
             <div v-for="(column, index) in visibleColumns.slice(0, 4)" :key="column.key" class="flex min-w-0 items-center justify-between gap-3" :class="index === 0 ? 'font-semibold' : 'text-xs'">
               <dt class="shrink-0 text-[var(--text-muted)]">{{ column.label }}</dt>
               <dd class="min-w-0 truncate text-right">
-                <AdminBadge v-if="column.status" :status="String(row[column.key])" />
-                <span v-else>{{ displayValue(column, row) }}</span>
+                <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
+                  <AdminBadge v-if="column.status" :status="String(row[column.key])" />
+                  <span v-else>{{ displayValue(column, row) }}</span>
+                </slot>
               </dd>
             </div>
           </dl>
@@ -178,7 +182,9 @@ const toggleColumn = (key: string) => {
       </article>
     </div>
 
-    <AdminEmptyState v-if="!pageRows.length" :title="search ? t('common.noResults') : emptyTitle" :description="search ? t('common.noResultsDescription') : emptyDescription" />
+    <AdminEmptyState v-if="!pageRows.length" :title="search ? t('common.noResults') : emptyTitle" :description="search ? t('common.noResultsDescription') : emptyDescription">
+      <template #action><slot name="empty-action" /></template>
+    </AdminEmptyState>
     <AdminPagination v-if="filteredRows.length" v-model:page="page" :pages="pages" />
   </section>
 </template>

@@ -35,6 +35,8 @@ export interface AdminBook {
   format: 'paperback' | 'hardcover' | 'ebook'
   publishedAt: string
   coverColor: string
+  coverImage?: string
+  gallery?: string[]
   status: BookStatus
   featured: boolean
   staffPick: boolean

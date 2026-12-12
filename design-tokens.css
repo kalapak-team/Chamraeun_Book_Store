@@ -1,0 +1,70 @@
+@theme {
+  --spacing: 0.25rem;
+  --color-paper: #f6f4ef;
+  --color-ink-950: #1c1a17;
+  --color-ink-800: #4d473f;
+  --color-primary: #5a3a22;
+  --color-gold: #b8893b;
+  --color-cream: #ede7dc;
+  --color-border: #d8d1c4;
+  --color-success: #2f6a45;
+  --color-warning: #9a6717;
+  --color-error: #a23b36;
+  --color-info: #3d6687;
+  --font-sans: "Inter", "Kantumruy Pro", sans-serif;
+  --font-serif: "Lora", Georgia, serif;
+}
+
+:root {
+  --page-bg: #f6f4ef;
+  --surface: #fffdf8;
+  --surface-raised: #ffffff;
+  --text: #1c1a17;
+  --text-muted: #756e63;
+  --border: #d8d1c4;
+  --primary: #5a3a22;
+  --gold: #b8893b;
+  --cream: #ede7dc;
+  --success: #2f6a45;
+  --error: #a23b36;
+  color: var(--color-ink-950);
+  background: var(--color-paper);
+  font-family: var(--font-sans);
+}
+
+.dark {
+  --page-bg: #171512;
+  --surface: #211e19;
+  --surface-raised: #29251f;
+  --text: #f6f1e7;
+  --text-muted: #bdb4a5;
+  --border: #463f35;
+  --primary: #c49a70;
+  --gold: #d1a55e;
+  color: var(--text);
+  background: var(--page-bg);
+}
+
+body {
+  min-width: 20rem;
+  min-height: 100vh;
+  margin: 0;
+}
+
+:lang(km) {
+  letter-spacing: 0 !important;
+  text-transform: none;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+:lang(km) h1,
+:lang(km) h2,
+:lang(km) h3,
+:lang(km) h4,
+:lang(km) h5,
+:lang(km) h6 {
+  line-height: 1.45;
+  letter-spacing: 0 !important;
+  text-transform: none;
+}

@@ -1,0 +1,35 @@
+name: User Frontend
+
+on:
+  push:
+    paths:
+      - "user-frontend/**"
+      - "design-tokens.css"
+      - ".github/workflows/user-frontend.yml"
+  pull_request:
+    paths:
+      - "user-frontend/**"
+      - "design-tokens.css"
+      - ".github/workflows/user-frontend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  nuxt:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: user-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: user-frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build

@@ -12,7 +12,21 @@ Every endpoint is under `/api/v1`. Admin routes are grouped under `/api/v1/admin
 }
 ```
 
-List endpoints support `page`, `per_page`, `sort`, `direction`, applicable filters, and `search`. Validation errors use the same envelope with field-level `errors`.
+List endpoints will use `page` (default `1`) and `per_page` (default `20`, maximum `100`) with applicable filters and search. Validation errors preserve field-keyed details in `errors`; application errors use an empty error list. Both retain the same envelope and use the HTTP status code:
+
+```json
+{
+  "success": false,
+  "message": "The given data was invalid.",
+  "data": null,
+  "meta": {},
+  "errors": {
+    "email": ["This email address is invalid."]
+  }
+}
+```
+
+The current backend phase provides the shared pagination validator and renders this envelope for application and input-validation errors. Catalog and authentication endpoints remain planned, not implemented.
 
 | Area | Method | Endpoint | Authorization |
 |---|---|---|---|

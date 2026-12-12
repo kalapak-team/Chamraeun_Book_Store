@@ -6,6 +6,8 @@ Use **opaque, database-backed API tokens carried in Secure, HttpOnly cookies**, 
 
 The Nuxt applications have separate login screens and call the matching customer or admin login endpoint. A customer token is never accepted by an admin route, and an admin token is never accepted by a customer route. Admin access also requires an admin role; possessing an admin-audience token alone does not grant authorization. Users may have multiple roles, but each login context remains distinct.
 
+Phase 1 configures exact CORS origins through `CORS_ALLOWED_ORIGINS` and keeps credentialed CORS disabled. Enable credentials only when cookie authentication and its CSRF checks are implemented.
+
 ## Verified Laravel Rust capabilities
 
 The official Laravel Rust 0.x documentation confirms:
@@ -18,6 +20,8 @@ The official Laravel Rust 0.x documentation confirms:
 - Password hashing, password resets, email verification, login throttling, and policy-based authorization are documented framework capabilities.
 
 Laravel Rust does **not** document a ready-made Sanctum-style API token issuance/revocation system. Token creation, hashing, audience checks, expiry, revocation, cookie handling, and CSRF protection for cookie-authenticated API mutations must therefore be implemented and tested by this application. Do not copy PHP Laravel Sanctum APIs.
+
+The current backend foundation only creates the token and refresh-token storage tables; it does not issue tokens or expose login routes. Laravel Rust 0.1.4's documented password helper is bcrypt-only. Phase 1 seeds operator-provided demo passwords with Argon2id, so a later login implementation must verify Argon2id directly and must not use `laravel::hash::check` for those rows.
 
 ## Browser and deployment model
 

@@ -26,7 +26,7 @@
 
 ## About
 
-Chamraeun Book Store is an early-stage bilingual bookstore experience for Cambodian readers and administrators. The storefront presents Khmer and English books, with customer-facing USD and KHR price formatting. Both Nuxt applications currently use local mock data for their screens and interactions. The Rust backend is a foundation with PostgreSQL connectivity and health/version routes; catalog, authentication, and order APIs are not implemented yet.
+Chamraeun Book Store is an early-stage bilingual bookstore experience for Cambodian readers and administrators. The storefront presents Khmer and English books, with customer-facing USD and KHR price formatting. Both Nuxt applications still use local mock data for screens and interactions. The Rust backend now has PostgreSQL migrations, indexed search foundations, and idempotent demo seeders, but catalog, authentication, and order APIs are not implemented yet.
 
 ### ជាភាសាខ្មែរ
 
@@ -34,7 +34,7 @@ Chamraeun Book Store ជាគម្រោងហាងលក់សៀវភៅ�
 គម្រោងនេះមានចំណុចប្រទាក់ជាភាសាខ្មែរ និងភាសាអង់គ្លេស។<br>
 ផ្នែកហាងបង្ហាញតម្លៃជាប្រាក់ដុល្លារអាមេរិក និងប្រាក់រៀល។<br>
 ផ្ទាំងហាង និងផ្ទាំងគ្រប់គ្រងបច្ចុប្បន្នប្រើទិន្នន័យគំរូ។<br>
-Backend បច្ចុប្បន្នមានតែ health និង version API ប៉ុណ្ណោះ។
+Backend មាន health និង version API ព្រមទាំង schema និង seed data សម្រាប់ PostgreSQL។
 
 ## Features
 
@@ -55,6 +55,8 @@ Backend បច្ចុប្បន្នមានតែ health និង versio
 
 - ✅ `GET /api/v1/health` checks the PostgreSQL connection with `SELECT 1`.
 - ✅ `GET /api/v1/version` reports the Laravel Rust version.
+- ✅ PostgreSQL migrations include bilingual catalog fields, compatibility views, and full-text/trigram search indexes.
+- ✅ `db:seed` loads the storefront catalog and admin demo content; seed account passwords must be set privately in `backend/.env`.
 - 🚧 Catalog, authentication, cart, checkout, payments, orders, administration, and other business APIs remain unimplemented.
 
 ## Tech stack
@@ -132,11 +134,19 @@ cp backend/.env.example backend/.env
 
 `backend/.env.example` uses the local database name `chamraeunbookstore_db`, host `127.0.0.1`, port `5432`, and username `postgres`. The password shown in the template is only a placeholder. Use a dedicated, limited-privilege database user in production rather than the PostgreSQL superuser.
 
-There are currently no migration files (`backend/database/schema` contains only `.gitkeep`), so the database remains empty after creation. A development user seeder module exists, but the repository does not provide a verified seed command.
+The backend has forward-only PostgreSQL migrations and an idempotent demo seeder. Before running it, add unique values for `SEED_ADMIN_PASSWORD` and `SEED_CUSTOMER_PASSWORD` in the untracked `backend/.env`; each must be at least 12 characters. The seeder hashes both passwords with Argon2id and does not print or store plaintext. Do not run `migrate:fresh` against a database containing data.
+
+```powershell
+Set-Location .\backend
+cargo run -- migrate
+cargo run -- db:seed
+```
+
+Laravel Rust 0.1.4's built-in password helper supports bcrypt only. Seeded accounts use Argon2id as required; API login is not implemented in this phase and must verify Argon2id explicitly rather than calling `laravel::hash::check`.
 
 ### Environment variables
 
-Copy `.env.example` to `.env`; keep the local `.env` file private and untracked. The reference below includes all 67 active entries and both optional, commented OpenTelemetry entries in `backend/.env.example`. Empty values are intentionally unset in the template.
+Copy `.env.example` to `.env`; keep the local `.env` file private and untracked. Empty password and optional integration values are intentionally unset in the template.
 
 <details>
 <summary>Backend environment variable reference</summary>
@@ -148,6 +158,7 @@ Copy `.env.example` to `.env`; keep the local `.env` file private and untracked.
 | `APP_KEY` | Application key; empty in the template | `(empty)` |
 | `APP_DEBUG` | Debug mode; keep disabled in production | `true` |
 | `APP_URL` | Backend base URL | `http://127.0.0.1:8000` |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated exact frontend origins | `http://127.0.0.1:3000,http://127.0.0.1:3001` |
 | `LOG_CHANNEL` | Logging destination | `stderr` |
 | `LOG_LEVEL` | Minimum log level | `info` |
 | `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` | Optional OpenTelemetry traces endpoint | `<collector OTLP endpoint>` |
@@ -181,6 +192,12 @@ Copy `.env.example` to `.env`; keep the local `.env` file private and untracked.
 | `REDIS_QUEUE_CONNECTION` | Redis queue connection name | `default` |
 | `REDIS_QUEUE` | Redis queue name | `default` |
 | `BCRYPT_ROUNDS` | Password hashing work factor | `12` |
+| `SEED_ADMIN_EMAIL` | Email for the local super-admin seed account | `admin@chamraeunbookstore.local` |
+| `SEED_ADMIN_NAME` | Display name for the local super-admin seed account | `Sokha Chan` |
+| `SEED_ADMIN_PASSWORD` | Required local seed password; set privately before seeding | `(empty; set a unique value)` |
+| `SEED_CUSTOMER_EMAIL` | Email for the local customer seed account | `customer@chamraeunbookstore.local` |
+| `SEED_CUSTOMER_NAME` | Display name for the local customer seed account | `Demo Customer` |
+| `SEED_CUSTOMER_PASSWORD` | Required local seed password; set privately before seeding | `(empty; set a unique value)` |
 | `BROADCAST_CONNECTION` | Event broadcasting driver | `log` |
 | `REVERB_APP_ID` | Optional Reverb application ID | `(empty)` |
 | `REVERB_APP_KEY` | Optional Reverb application key | `(empty)` |
@@ -327,8 +344,9 @@ In the admin frontend's development mode only, the demo login is `admin@chamraeu
 ├── backend/
 │   ├── src/                 # Rust app, config, handlers, models, and routes
 │   ├── database/
-│   │   ├── schema/          # Migration placeholder; no migrations yet
-│   │   └── seeders/         # Development seeder module
+│   │   ├── migrations/      # PostgreSQL migrations
+│   │   ├── seed_data/       # Snapshot of bilingual storefront/admin demo data
+│   │   └── seeders/         # Idempotent database seeder
 │   ├── tests/               # Backend API integration test
 │   ├── Cargo.toml
 │   └── .env.example
@@ -386,7 +404,7 @@ The admin package does not currently define an npm test script. The backend CI w
 - ✅ Add USD/KHR price formatting and client-side cart interactions.
 - ✅ Add the Rust API scaffold, PostgreSQL connection check, and version route.
 - ✅ Add CI workflows for the backend and both Nuxt frontends.
-- 🚧 Implement database migrations and production-ready seed data.
+- ✅ Add PostgreSQL migrations, search indexes, compatibility views, and idempotent bilingual demo seed data.
 - 🚧 Connect catalog, search, and category browsing to a real API.
 - 🚧 Implement customer/admin authentication, authorization, and account persistence.
 - 🚧 Implement server-backed cart, checkout, order tracking, and inventory workflows.

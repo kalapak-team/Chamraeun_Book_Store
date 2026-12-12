@@ -131,6 +131,11 @@
     "email": "Email",
     "phone": "Phone",
     "date": "Date",
+    "startDate": "Start date",
+    "endDate": "End date",
+    "customer": "Customer",
+    "payment": "Payment",
+    "unknownCustomer": "Unknown customer",
     "status": "Status",
     "total": "Total",
     "items": "Items",
@@ -181,7 +186,16 @@
     "unverified": "Unverified"
   },
   "orders": {
-    "timeline": "Order status timeline"
+    "timeline": "Order status timeline",
+    "number": "Order no."
+  },
+  "payments": {
+    "methods": {
+      "cod": "Cash on delivery",
+      "bank": "Bank transfer",
+      "khqr": "KHQR",
+      "stripe": "Card"
+    }
   },
   "palette": {
     "title": "Quick search",
@@ -225,6 +239,33 @@
     "exportOrders": "Export orders",
     "revenueMode": "Revenue",
     "ordersMode": "Orders",
-    "noActivity": "No recent activity."
+    "noActivity": "No recent activity.",
+    "keyMetrics": "Key metrics",
+    "ordersTrend": "Orders trend",
+    "chartMode": "Chart metric",
+    "noStatusData": "No orders were placed in this date range.",
+    "unitsSold": "{count} units sold",
+    "noTopBooks": "No books sold in this date range.",
+    "categorySales": "Sales for {category}",
+    "noCategorySales": "No category sales in this date range.",
+    "lowStockDescription": "Books at or below their reorder threshold.",
+    "stockCount": "{count} in stock · reorder at {threshold}",
+    "restockSuccess": "Stock updated for {title}.",
+    "stockHealthy": "Inventory is healthy",
+    "noLowStock": "No books need restocking right now.",
+    "recentOrdersDescription": "The latest orders within this date range.",
+    "restockTitle": "Restock book",
+    "restockFor": "Add stock for {title}",
+    "restockQuantity": "Quantity to add",
+    "restockHint": "Enter a whole number greater than zero.",
+    "activity": {
+      "newOrder": "New order {number}",
+      "customerPlacedOrder": "{name} placed an order",
+      "reviewSubmitted": "Review submitted",
+      "reviewForBook": "Review for {title}",
+      "stockAdjusted": "Inventory adjusted",
+      "stockForBook": "Stock updated for {title}",
+      "newsletterSignup": "Newsletter signup"
+    }
   }
 }

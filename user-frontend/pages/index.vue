@@ -5,6 +5,7 @@ import BookCard from '~/components/books/BookCard.vue'
 import RatingStars from '~/components/ui/RatingStars.vue'
 import SectionHeader from '~/components/ui/SectionHeader.vue'
 import BookPrice from '~/components/ui/BookPrice.vue'
+import QuickViewModal from '~/components/books/QuickViewModal.vue'
 
 const { t } = useI18n()
 useHead({
@@ -100,15 +101,24 @@ const reviews = [
   },
 ]
 
-const addToCart = (book: (typeof mockBooks)[number]) => {
-  toast.value = `Added “${locale.value === 'km' ? book.title_km : book.title_en}” to cart`
+const addToCart = (book: (typeof mockBooks)[number], quantity = 1) => {
+  const cart = useCartStore()
+  const result = cart.add(book, quantity)
+  const { t } = useI18n()
+  toast.value = result === 'maximum'
+    ? t('cart.maximum')
+    : result === 'outOfStock'
+      ? t('book.outOfStock')
+      : t('book.addedToCart')
   window.setTimeout(() => {
     toast.value = ''
   }, 3000)
 }
 
 const addToWishlist = (book: (typeof mockBooks)[number]) => {
-  toast.value = `Saved “${locale.value === 'km' ? book.title_km : book.title_en}”`
+  const wishlist = useWishlistStore()
+  wishlist.toggle(book)
+  toast.value = useI18n().t('book.saved')
   window.setTimeout(() => {
     toast.value = ''
   }, 3000)
@@ -433,44 +443,12 @@ onMounted(() => {
       </div>
     </section>
 
-    <Teleport to="body">
-      <div
-        v-if="quickBook"
-        class="fixed inset-0 z-[60] grid place-items-center bg-black/45 p-4"
-        role="dialog"
-        aria-modal="true"
-        :aria-label="t('book.quickView')"
-      >
-        <div class="relative w-full max-w-lg rounded-2xl bg-[var(--surface-raised)] p-6 shadow-2xl">
-          <button
-            type="button"
-            class="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full hover:bg-[var(--cream)]"
-            :aria-label="t('common.close')"
-            @click="quickBook = null"
-          >
-            <Icon name="heroicons:x-mark" class="h-5 w-5" />
-          </button>
-          <p class="text-xs font-bold uppercase text-[var(--gold)]">{{ t('book.quickView') }}</p>
-          <h2 class="mt-2 pr-12 font-serif text-3xl">
-            {{ locale === 'km' ? quickBook.title_km : quickBook.title_en }}
-          </h2>
-          <p class="mt-2 text-sm text-[var(--text-muted)]">
-            {{ locale === 'km' ? quickBook.author_km : quickBook.author_en }}
-          </p>
-          <RatingStars :rating="quickBook.rating" :count="quickBook.reviewCount" />
-          <div class="mt-5">
-            <BookPrice :price="quickBook.price_usd" :compare-at="quickBook.compare_at_price_usd" />
-          </div>
-          <AppButton
-            class="mt-6 w-full"
-            :disabled="!quickBook.inStock"
-            @click="quickBook && addToCart(quickBook)"
-          >
-            {{ quickBook.inStock ? t('book.addToCart') : t('book.outOfStock') }}
-          </AppButton>
-        </div>
-      </div>
-    </Teleport>
+    <QuickViewModal
+      :book="quickBook"
+      @close="quickBook = null"
+      @add="(book, quantity) => addToCart(book, quantity)"
+      @wishlist="addToWishlist"
+    />
 
     <a
       v-if="useRuntimeConfig().public.telegramUrl"

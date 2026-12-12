@@ -2,10 +2,12 @@
 import type { Book } from '~/lib/mock/types'
 import RatingStars from '~/components/ui/RatingStars.vue'
 import BookPrice from '~/components/ui/BookPrice.vue'
-defineProps<{ book: Book }>()
+const props = defineProps<{ book: Book }>()
 const emit = defineEmits<{ add: [book: Book]; wishlist: [book: Book]; quickView: [book: Book] }>()
 const locale = useLocale()
 const { t } = useI18n()
+const coverFailed = ref(false)
+const coverVisible = computed(() => Boolean(props.book.coverUrl) && !coverFailed.value)
 </script>
 
 <template>
@@ -13,15 +15,17 @@ const { t } = useI18n()
     <div
       class="relative aspect-[2/3] overflow-hidden rounded-lg bg-[var(--surface)] shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:shadow-xl"
     >
+      <NuxtLink :to="`/books/${book.slug}`" class="absolute inset-0" :aria-label="locale === 'km' ? book.title_km : book.title_en">
       <NuxtImg
-        v-if="book.coverUrl"
-        :src="book.coverUrl"
+        v-if="coverVisible"
+        :src="props.book.coverUrl ?? undefined"
         :alt="locale === 'km' ? book.title_km : book.title_en"
         width="400"
         height="600"
         fit="cover"
         loading="lazy"
         class="absolute inset-0 h-full w-full object-cover"
+        @error="coverFailed = true"
       />
       <div
         v-else
@@ -40,6 +44,7 @@ const { t } = useI18n()
           <span class="h-1 w-10 rounded-full" :style="{ background: book.coverAccent }" />
         </div>
       </div>
+      </NuxtLink>
       <span
         v-if="book.badge"
         class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold"

@@ -104,5 +104,59 @@
     "addToWishlist": "Add to wishlist",
     "addedToCart": "Added to cart",
     "saved": "Saved to wishlist"
+  },
+  "cart": {
+    "title": "Your cart",
+    "items": "items",
+    "empty": "Your cart is empty",
+    "browse": "Browse books",
+    "subtotal": "Subtotal",
+    "viewCart": "View cart",
+    "checkout": "Checkout",
+    "remove": "Remove",
+    "quantity": "Quantity",
+    "coupon": "Coupon code",
+    "apply": "Apply",
+    "freeShipping": "{amount} more for free delivery in Phnom Penh",
+    "freeShippingReached": "Free delivery in Phnom Penh unlocked",
+    "maximum": "Maximum stock reached"
+  },
+  "quickView": {
+    "author": "Author",
+    "stock": "In stock",
+    "preOrder": "Pre-order",
+    "viewDetails": "View full details"
+  },
+  "language": {
+    "switchTo": "Switch language",
+    "current": "English"
+  },
+  "currency": {
+    "switchTo": "Switch currency",
+    "usd": "USD",
+    "khr": "KHR"
+  },
+  "account": {
+    "loginRequired": "Please sign in to continue",
+    "login": "Login",
+    "register": "Register",
+    "orders": "Orders",
+    "addresses": "Addresses",
+    "wishlist": "Wishlist",
+    "profile": "Profile",
+    "security": "Security"
+  },
+  "states": {
+    "empty": "No items found",
+    "searchEmpty": "No matches found",
+    "loadMore": "Load more"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "notFound": "We could not find that page",
+    "searchPlaceholder": "Search for a book",
+    "backHome": "Back home",
+    "popular": "Popular books",
+    "categories": "Popular categories"
   }
 }

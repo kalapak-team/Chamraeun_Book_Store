@@ -104,5 +104,59 @@
     "addToWishlist": "រក្សាទុក",
     "addedToCart": "បានបញ្ចូលទៅរទេះ",
     "saved": "បានរក្សាទុក"
+  },
+  "cart": {
+    "title": "រទេះរបស់អ្នក",
+    "items": "ធាតុ",
+    "empty": "រទេះរបស់អ្នកទទេ",
+    "browse": "រកស្វែងរកសៀវភៅ",
+    "subtotal": "សរុបរង",
+    "viewCart": "មើលរទេះ",
+    "checkout": "បញ្ជាទិញ",
+    "remove": "លុប",
+    "quantity": "បរិមាណ",
+    "coupon": "លេខកូដបញ្ចុះតម្លៃ",
+    "apply": "ប្រើ",
+    "freeShipping": "បន្ថែម {amount} សម្រាប់ដឹកជញ្ជូនឥតគិតថ្លៃក្នុងភ្នំពេញ",
+    "freeShippingReached": "ដឹកជញ្ជូនឥតគិតថ្លៃក្នុងភ្នំពេញបានដំណើរការ",
+    "maximum": "បានឈានដល់ស្តុកអតិបរមា"
+  },
+  "quickView": {
+    "author": "អ្នកនិពន្ធ",
+    "stock": "មានក្នុងស្តុក",
+    "preOrder": "កក់ទុកមុន",
+    "viewDetails": "មើលព័ត៌មានលម្អិត"
+  },
+  "language": {
+    "switchTo": "ប្តូរភាសា",
+    "current": "ខ្មែរ"
+  },
+  "currency": {
+    "switchTo": "ប្តូរប្រាក់",
+    "usd": "ដុល្លារ",
+    "khr": "រៀល"
+  },
+  "account": {
+    "loginRequired": "សូមចូលគណនីដើម្បីបន្ត",
+    "login": "ចូលគណនី",
+    "register": "ចុះឈ្មោះ",
+    "orders": "ការបញ្ជាទិញ",
+    "addresses": "អាសយដ្ឋាន",
+    "wishlist": "បញ្ជីស្រឡាញ់",
+    "profile": "ប្រវត្តិ",
+    "security": "សុវត្ថិភាព"
+  },
+  "states": {
+    "empty": "រកមិនឃើញធាតុ",
+    "searchEmpty": "រកមិនឃើញលទ្ធផល",
+    "loadMore": "មើលបន្ថែម"
+  },
+  "error": {
+    "title": "មានបញ្ហាក្នុងប្រព័ន្ធ",
+    "notFound": "យើងរកមិនឃើញទំព័រនោះ",
+    "searchPlaceholder": "ស្វែងរកសៀវភៅ",
+    "backHome": "ត្រឡប់ទៅទំព័រដើម",
+    "popular": "សៀវភៅពេញនិយម",
+    "categories": "ប្រភេទពេញនិយម"
   }
 }

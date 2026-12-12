@@ -29,6 +29,7 @@ export default defineNuxtConfig({
       exchangeRate: 4100,
       promoEndDate: '2026-12-31T23:59:59+07:00',
       telegramUrl: 'https://t.me/chamraeunbookstore',
+      cookieConsent: false,
     },
   },
   i18n: {

@@ -1,8 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://chamraeunbookstore.example/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>http://127.0.0.1:3000/</loc></url>
+  <url><loc>http://127.0.0.1:3000/books</loc></url>
+  <url><loc>http://127.0.0.1:3000/categories</loc></url>
+  <url><loc>http://127.0.0.1:3000/authors</loc></url>
+  <url><loc>http://127.0.0.1:3000/search</loc></url>
+  <url><loc>http://127.0.0.1:3000/deals</loc></url>
+  <url><loc>http://127.0.0.1:3000/cart</loc></url>
+  <url><loc>http://127.0.0.1:3000/wishlist</loc></url>
+  <url><loc>http://127.0.0.1:3000/about</loc></url>
+  <url><loc>http://127.0.0.1:3000/contact</loc></url>
+  <url><loc>http://127.0.0.1:3000/faq</loc></url>
+  <url><loc>http://127.0.0.1:3000/shipping</loc></url>
+  <url><loc>http://127.0.0.1:3000/returns</loc></url>
+  <url><loc>http://127.0.0.1:3000/privacy</loc></url>
+  <url><loc>http://127.0.0.1:3000/terms</loc></url>
+  <url><loc>http://127.0.0.1:3000/stores</loc></url>
 </urlset>

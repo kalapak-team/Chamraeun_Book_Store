@@ -24,7 +24,7 @@ const { t } = useI18n()
           <NuxtLink to="/books">{{ t('footer.new') }}</NuxtLink>
           <NuxtLink to="/books">{{ t('footer.bestsellers') }}</NuxtLink>
           <NuxtLink to="/books">{{ t('footer.khmer') }}</NuxtLink>
-          <NuxtLink to="/books">{{ t('footer.gifts') }}</NuxtLink>
+          <NuxtLink to="/deals">{{ t('footer.gifts') }}</NuxtLink>
         </nav>
       </div>
       <div>

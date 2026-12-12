@@ -1,0 +1,2 @@
+<script setup lang="ts">definePageMeta({ middleware:'auth' }); const { t }=useI18n()</script>
+<template><div class="mx-auto max-w-[1280px] px-4 py-10 sm:px-6 lg:px-8"><h1 class="font-serif text-4xl">{{ t('pages.wishlist') }}</h1><NuxtLink to="/wishlist" class="mt-8 inline-flex rounded-full bg-[var(--primary)] px-5 py-3 text-sm font-bold text-white">{{ t('pages.wishlist') }}</NuxtLink></div></template>

@@ -142,7 +142,7 @@ onMounted(() => {
             {{ ui.currency }}
           </button>
           <button type="button" class="grid h-10 w-10 place-items-center rounded-full hover:bg-[var(--cream)]"
-            :aria-label="dark ? t('common.close') : t('common.close')" @click="toggleDark">
+            :aria-label="dark ? t('common.lightMode') : t('common.darkMode')" @click="toggleDark">
             <Icon :name="dark ? 'heroicons:sun' : 'heroicons:moon'" class="h-5 w-5" />
           </button>
           <NuxtLink to="/wishlist" class="relative hidden h-10 w-10 place-items-center rounded-full hover:bg-[var(--cream)] md:grid"
@@ -238,7 +238,7 @@ onMounted(() => {
     </UiDrawer>
 
     <nav class="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)] px-2 py-2 pb-[calc(.5rem+env(safe-area-inset-bottom))] md:hidden"
-      aria-label="Mobile navigation">
+      :aria-label="t('header.menu')">
       <NuxtLink to="/" class="grid place-items-center gap-1 text-[10px]"><Icon name="heroicons:home" class="h-5 w-5" />{{ t('header.home') }}</NuxtLink>
       <NuxtLink to="/categories" class="grid place-items-center gap-1 text-[10px]"><Icon name="heroicons:squares-2x2" class="h-5 w-5" />{{ t('header.categories') }}</NuxtLink>
       <NuxtLink to="/search" class="grid place-items-center gap-1 text-[10px]"><Icon name="heroicons:magnifying-glass" class="h-5 w-5" />{{ t('header.search') }}</NuxtLink>

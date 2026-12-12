@@ -1,0 +1,2 @@
+<script setup lang="ts">const { t }=useI18n()</script>
+<template><div class="mx-auto max-w-3xl px-4 py-16"><h1 class="font-serif text-4xl">{{ t('pages.faq') }}</h1><div class="mt-8 grid gap-3"><details v-for="n in 4" :key="n" class="rounded-xl border border-[var(--border)] p-5"><summary class="cursor-pointer font-bold">{{ t('pages.faq') }} {{ n }}</summary><p class="mt-3 text-[var(--text-muted)]">{{ t('app.foundationDescription') }}</p></details></div></div></template>

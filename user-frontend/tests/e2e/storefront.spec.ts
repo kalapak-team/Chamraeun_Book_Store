@@ -34,6 +34,36 @@ test('language and currency controls persist', async ({ page }) => {
   await expect(page.getByRole('button', { name: /switch currency|ប្តូរប្រាក់/i })).toContainText('KHR')
 })
 
+test('local customer demo account can sign in', async ({ page }) => {
+  await page.goto('/login')
+  await page.waitForLoadState('networkidle')
+  const form = page.getByRole('main').locator('form')
+  await form.getByLabel(/email|អ៊ីមែល/i).fill('customer@chamraeun.test')
+  await form.getByLabel(/password|ពាក្យសម្ងាត់/i).fill('Customer123!')
+  await form.getByRole('button', { name: /login|ចូលគណនី/i }).click()
+  await expect(page).toHaveURL(/\/account$/)
+})
+
+test('invalid customer credentials are rejected', async ({ page }) => {
+  await page.goto('/login')
+  await page.waitForLoadState('networkidle')
+  const form = page.getByRole('main').locator('form')
+  await form.getByLabel(/email|អ៊ីមែល/i).fill('customer@chamraeun.test')
+  await form.getByLabel(/password|ពាក្យសម្ងាត់/i).fill('not-the-password')
+  await form.getByRole('button', { name: /login|ចូលគណនី/i }).click()
+  await expect(form.getByRole('alert')).toBeVisible()
+  await expect(page).toHaveURL(/\/login$/)
+})
+
+test('local admin demo account can sign in to the admin app', async ({ page }) => {
+  await page.goto('http://127.0.0.1:3001/login')
+  await page.getByLabel(/email|អ៊ីមែល/i).fill('admin@chamraeun.test')
+  await page.getByLabel(/password|ពាក្យសម្ងាត់/i).fill('Admin123!')
+  await page.getByRole('button', { name: /sign in|ចូលគណនី/i }).click()
+  await expect(page).toHaveURL('http://127.0.0.1:3001/')
+  await expect(page.getByText(/signed in as demo admin|បានចូលជា admin សាកល្បង/i)).toBeVisible()
+})
+
 test('375px viewport has no horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')

@@ -3,5 +3,16 @@
     "name": "Chamraeun Book Store Admin",
     "foundationTitle": "មូលដ្ឋានប្រព័ន្ធគ្រប់គ្រង",
     "foundationDescription": "ប្រព័ន្ធគ្រប់គ្រងរួចរាល់សម្រាប់ដំណាក់កាលអភិវឌ្ឍបន្ទាប់។"
+  },
+  "auth": {
+    "loginTitle": "ចូលប្រព័ន្ធគ្រប់គ្រង",
+    "email": "អ៊ីមែល",
+    "password": "ពាក្យសម្ងាត់",
+    "login": "ចូលគណនី",
+    "logout": "ចាកចេញ",
+    "adminSession": "បានចូលជា admin សាកល្បង",
+    "demoAccount": "គណនី admin សាកល្បងក្នុងម៉ាស៊ីន",
+    "demoOnly": "សម្រាប់សាកល្បងក្នុងម៉ាស៊ីនប៉ុណ្ណោះ។ នេះមិនមែនជាគណនីពិតទេ។",
+    "invalidCredentials": "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។"
   }
 }

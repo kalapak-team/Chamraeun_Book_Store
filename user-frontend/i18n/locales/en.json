@@ -217,5 +217,10 @@
     "cod": "Cash on delivery",
     "bank": "Bank transfer",
     "khqr": "KHQR"
+  },
+  "auth": {
+    "demoAccount": "Local demo customer account",
+    "demoOnly": "For local testing only. This is not a real account.",
+    "invalidCredentials": "The email or password is incorrect."
   }
 }

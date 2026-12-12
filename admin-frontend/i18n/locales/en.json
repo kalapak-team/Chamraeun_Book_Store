@@ -3,5 +3,16 @@
     "name": "Chamraeun Book Store Admin",
     "foundationTitle": "Admin foundation",
     "foundationDescription": "The admin application is ready for its next implementation phase."
+  },
+  "auth": {
+    "loginTitle": "Admin sign in",
+    "email": "Email",
+    "password": "Password",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "adminSession": "Signed in as demo admin",
+    "demoAccount": "Local demo admin account",
+    "demoOnly": "For local testing only. This is not a real account.",
+    "invalidCredentials": "The email or password is incorrect."
   }
 }

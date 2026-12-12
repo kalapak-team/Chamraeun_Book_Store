@@ -1,8 +1,20 @@
 <script setup lang="ts">
 const { t } = useI18n()
+const authenticated = useCookie<boolean>('chamraeun-admin-authenticated', { default: () => false })
+const logout = () => {
+  authenticated.value = false
+  navigateTo('/login')
+}
 
 useHead({
   title: t('app.name'),
+})
+
+definePageMeta({
+  middleware: () => {
+    const session = useCookie<boolean>('chamraeun-admin-authenticated', { default: () => false })
+    if (!session.value) return navigateTo('/login')
+  },
 })
 </script>
 
@@ -11,5 +23,10 @@ useHead({
     <p class="font-serif text-sm tracking-wide text-amber-500">{{ t('app.name') }}</p>
     <h1 class="mt-4 font-serif text-4xl font-semibold text-ink-950">{{ t('app.foundationTitle') }}</h1>
     <p class="mt-4 max-w-xl text-ink-800">{{ t('app.foundationDescription') }}</p>
+    <div class="mt-8 flex items-center gap-4">
+      <p class="text-sm font-semibold">{{ t('auth.adminSession') }}</p>
+      <button type="button" class="rounded-full border border-ink-100 px-4 py-2 text-sm font-semibold"
+        @click="logout">{{ t('auth.logout') }}</button>
+    </div>
   </main>
 </template>
